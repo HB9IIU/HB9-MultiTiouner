@@ -1283,7 +1283,7 @@
   (()=>{try{
     const panel=document.querySelector('#chat-panel'),btn=document.querySelector('#chat-open'),badge=document.querySelector('#chat-badge'),list=document.querySelector('#chat-messages'),status=document.querySelector('#chat-status'),who=document.querySelector('#chat-who'),whoList=document.querySelector('#chat-who-list'),callBox=document.querySelector('#chat-call'),nameBox=document.querySelector('#chat-name'),asLine=document.querySelector('#chat-as'),input=document.querySelector('#chat-input'),send=document.querySelector('#chat-send'),note=document.querySelector('#chat-note'),head=document.querySelector('#chat-head');
     const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch(e){}return '';};
-    let started=false,last=0,generation=-1,unread=0,busy=false,online=false,tick=0;
+    let started=false,last=0,generation=-1,unread=0,busy=false,online=false,tick=0,fastUntil=0;
     const isOpen=()=>panel.classList.contains('open'),me=()=>(callBox.value.trim().toUpperCase()+' '+nameBox.value.trim()).trim();
     callBox.value=keep('chatCall');nameBox.value=keep('chatName');
     function identity(){callBox.value=callBox.value.replace(/[^A-Za-z0-9\/]/g,'');keep('chatCall',callBox.value);keep('chatName',nameBox.value);
@@ -1295,15 +1295,17 @@
       t.className='cmsg-time';t.textContent=clock(m.time);n.className='cmsg-name';n.textContent=m.name;x.textContent=m.message;row.append(t,n,x);list.append(row);}
     function names(nicks){const seen=[...new Set(nicks.map(s=>s.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));who.hidden=!online;who.textContent=seen.length+' in chat '+(whoList.classList.contains('open')?'▴':'▾');
       whoList.replaceChildren(...seen.map(s=>{const e=document.createElement('span');e.textContent=s;if(s===me())e.style.color='#89c7a4';return e;}));}
-    async function pollChat(){if(busy)return;busy=true;
+    async function pollChat(){if(busy)return;busy=true;let soon=false;
       try{const response=await fetch('/api/chat?since='+last+'&generation='+generation,{cache:'no-store'});if(!response.ok)throw Error();const d=await response.json();
         const atEnd=d.reset||list.scrollHeight-list.scrollTop-list.clientHeight<40;if(d.reset){list.replaceChildren();last=0;}
         for(const m of d.messages){line(m);last=m.n;if(!d.reset&&!isOpen())unread++;}generation=d.generation;online=d.connected;
         status.textContent=d.connected?(d.viewers==null?'connected':d.viewers+' watching'):(d.error||'connecting…');names(d.nicks);
-        if(atEnd)list.scrollTop=list.scrollHeight;badge.hidden=!unread;badge.textContent=unread>99?'99+':unread;}
+        if(atEnd)list.scrollTop=list.scrollHeight;badge.hidden=!unread;badge.textContent=unread>99?'99+':unread;
+        // Generation 0 = the BATC history has not arrived yet: ask again soon instead of waiting for the 2 s poll.
+        soon=isOpen()&&!d.error&&d.generation===0&&Date.now()<fastUntil;}
       catch(e){online=false;status.textContent='Receiver app not reachable';}
-      busy=false;identity();}
-    function show(on){panel.classList.toggle('open',on);btn.setAttribute('aria-expanded',String(on));if(!on)return;started=true;unread=0;badge.hidden=true;pollChat();list.scrollTop=list.scrollHeight;(callBox.value?input:callBox).focus();}
+      busy=false;identity();if(soon)setTimeout(pollChat,300);}
+    function show(on){panel.classList.toggle('open',on);btn.setAttribute('aria-expanded',String(on));if(!on)return;started=true;fastUntil=Date.now()+10000;unread=0;badge.hidden=true;pollChat();list.scrollTop=list.scrollHeight;(callBox.value?input:callBox).focus();}
     btn.onclick=()=>show(!isOpen());document.querySelector('#chat-close').onclick=()=>show(false);
     who.onclick=()=>{whoList.classList.toggle('open');pollChat();};
     document.querySelector('#chat-form').onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text||!callBox.value)return;

@@ -29,6 +29,17 @@ namespace QocastPlayer.Receiver
         private readonly List<Seen> _seen=new List<Seen>();
         private readonly List<Tuple<double,DateTime>> _cooldown=new List<Tuple<double,DateTime>>();
         private DateTime? _freeSince;
+        // "Skip until it is gone": AutoTune leaves a transmission alone while the scan still shows it,
+        // and forgets it once the scan has not shown it for SkipGoneSeconds.
+        private sealed class Skipped { public double Frequency; public uint Rate; public DateTime LastSeen; }
+        private readonly List<Skipped> _skipped=new List<Skipped>();
+        public const int SkipGoneSeconds=10;
+        public void Skip(double frequency,uint rate,DateTime now)
+        { if(!IsSkipped(frequency,rate))_skipped.Add(new Skipped{Frequency=frequency,Rate=rate,LastSeen=now}); }
+        public void Unskip(double frequency,uint rate)
+        { _skipped.RemoveAll(s=>Same(s.Frequency,frequency,s.Rate,rate)); }
+        public bool IsSkipped(double frequency,uint rate)
+        { return _skipped.Any(s=>Same(s.Frequency,frequency,s.Rate,rate)); }
         public static bool Same(double a,double b,uint rateA,uint rateB)
         { return Math.Abs(a-b)<Math.Max(.035,Math.Min(rateA,rateB)/1000.0*.4); }
         public void Cooldown(double frequency,DateTime now)
@@ -46,6 +57,16 @@ namespace QocastPlayer.Receiver
                 if(timeout && !slot.OnBeacon)
                 { Cooldown(slot.Frequency.Value,now);slot.Park();actions.Add(new TuneAction{Slot=slot}); }
             }
+            // Without fresh scans nothing can be judged gone: the count starts again when they return.
+            // A skipped carrier is followed as it drifts.
+            foreach(var s in _skipped)
+            {
+                if(!fresh){s.LastSeen=now;continue;}
+                if(!newFrame)continue;
+                var c=carriers.FirstOrDefault(x=>Same(s.Frequency,x.FrequencyMhz,s.Rate,x.SymbolRateKsps));
+                if(c!=null){s.Frequency=c.FrequencyMhz;s.LastSeen=now;}
+            }
+            _skipped.RemoveAll(s=>now-s.LastSeen>=TimeSpan.FromSeconds(SkipGoneSeconds));
             if(!fresh){_seen.Clear();_freeSince=null;return actions;}
             if(newFrame)
             {
@@ -59,6 +80,7 @@ namespace QocastPlayer.Receiver
                 foreach(var candidate in _seen.Where(x=>x.Count>=3).Select(x=>x.Carrier))
                 {
                     if(_cooldown.Any(x=>Math.Abs(x.Item1-candidate.FrequencyMhz)<.06))continue;
+                    if(IsSkipped(candidate.FrequencyMhz,candidate.SymbolRateKsps))continue;
                     if(slots.Any(s=>!s.Parked&&Same(s.Frequency.Value,candidate.FrequencyMhz,s.Rate,candidate.SymbolRateKsps)))continue;
                     var slot=slots.Where(s=>s.Parked&&s.Connected).OrderBy(s=>s.Number).FirstOrDefault()
                         ?? slots.Where(s=>s.OnBeacon&&s.Connected).OrderBy(s=>s.Number).FirstOrDefault();

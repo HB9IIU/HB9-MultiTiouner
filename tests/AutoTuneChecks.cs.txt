@@ -43,6 +43,26 @@ public static class AutoTuneChecks {
    a.Locked=true;b.Locked=true;pol.Tick(s2,two1,true,true,true,true,t0.AddSeconds(30));pol.Tick(s2,two1,true,true,true,true,t0.AddSeconds(40));
    Check(!a.OnBeacon&&!b.OnBeacon,"Beacon shown although all tuners carry stations");
   }
- Console.WriteLine("PASS: stable candidates, duplicate prevention, 10s acquisition, retry cooldown, 5s loss, AutoTune off, movable tuner 1, beacon fallback, stale-feed hold, real detector");
+  {
+   // Skip until gone: ignored while on air (even drifting or with the scan down), forgotten 10 s after it disappears.
+   var pol=new QocastPlayer.Receiver.AutoTunePolicy();var t=new DateTime(2026,4,1);
+   var a=new QocastPlayer.Receiver.TunerSlot{Number=1,Connected=true};var s=new List<QocastPlayer.Receiver.TunerSlot>{a};
+   var none=new List<QocastPlayer.Receiver.ScanCarrier>();
+   var on=new List<QocastPlayer.Receiver.ScanCarrier>{new QocastPlayer.Receiver.ScanCarrier{FrequencyMhz=10494,SymbolRateKsps=333}};
+   var drift=new List<QocastPlayer.Receiver.ScanCarrier>{new QocastPlayer.Receiver.ScanCarrier{FrequencyMhz=10494.02,SymbolRateKsps=333}};
+   pol.Skip(10494,333,t);
+   for(int i=0;i<5;i++)pol.Tick(s,on,true,false,true,true,t.AddSeconds(i));
+   Check(a.Parked,"AutoTune tuned a skipped transmission");
+   for(int i=5;i<30;i++)pol.Tick(s,drift,true,false,true,true,t.AddSeconds(i));
+   Check(a.Parked&&pol.IsSkipped(10494.02,333),"Skipped transmission released while still on air");
+   for(int i=30;i<90;i++)pol.Tick(s,none,false,false,false,true,t.AddSeconds(i));
+   Check(pol.IsSkipped(10494.02,333),"Skip forgotten while the scan was unavailable");
+   pol.Tick(s,none,true,false,true,true,t.AddSeconds(98));Check(pol.IsSkipped(10494.02,333),"Skip forgotten too early");
+   pol.Tick(s,none,true,false,true,true,t.AddSeconds(99));Check(!pol.IsSkipped(10494.02,333),"Skip kept after the transmission was gone");
+   for(int i=100;i<103;i++)pol.Tick(s,on,true,false,true,true,t.AddSeconds(i));
+   Check(!a.Parked&&a.Frequency==10494,"Transmission not tuned again after it came back");
+   pol.Skip(10496,333,t);pol.Unskip(10496.01,333);Check(!pol.IsSkipped(10496,333),"Unskip failed");
+  }
+ Console.WriteLine("PASS: stable candidates, duplicate prevention, 10s acquisition, retry cooldown, 5s loss, AutoTune off, movable tuner 1, beacon fallback, stale-feed hold, real detector, skip until gone");
  }
 }

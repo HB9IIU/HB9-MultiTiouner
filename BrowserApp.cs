@@ -252,6 +252,12 @@ namespace QocastPlayer
                 return;
             }
 
+            if (context.Request.HttpMethod == "POST" && path == "/api/skip")
+            {
+                Skip(context);
+                return;
+            }
+
             if (context.Request.HttpMethod == "POST" && path == "/api/shutdown")
             {
                 WriteJson(context.Response, 200, new { stopping = true });
@@ -548,6 +554,32 @@ namespace QocastPlayer
             }
         }
 
+        // Park a tuner and keep AutoTune off its transmission until that transmission is gone from the scan.
+        private void Skip(HttpListenerContext context)
+        {
+            JObject request;
+            using (var reader = new StreamReader(context.Request.InputStream, context.Request.ContentEncoding))
+                request = JObject.Parse(reader.ReadToEnd());
+            int number = RequiredInt(request, "number");
+            ReceiverNode receiver = _receivers.FirstOrDefault(item => item.Number == number);
+            if (receiver == null)
+            {
+                WriteJson(context.Response, 404, new { error = "Unknown tuner number" });
+                return;
+            }
+            lock (_stateSync)
+            {
+                if (_calibrating) throw new InvalidDataException("The tuners are being calibrated. Please wait until it has finished.");
+                if (receiver.Slot.Parked || receiver.Slot.OnBeacon) throw new InvalidDataException("This tuner is not receiving a transmission");
+                double frequency = receiver.Slot.Frequency.Value;
+                uint rate = receiver.Slot.Rate;
+                _policy.Skip(frequency, rate, DateTime.UtcNow);
+                Park(receiver);
+                Log.Information("Skipping {Frequency} MHz / {Rate} kS/s until it goes off air", frequency, rate);
+            }
+            WriteJson(context.Response, 200, new { skipped = true });
+        }
+
         private void Tune(HttpListenerContext context)
         {
             JObject request;
@@ -598,6 +630,7 @@ namespace QocastPlayer
                 if (_receivers.Any(r => r.Number != number && !r.Slot.Parked && AutoTunePolicy.Same(r.Slot.Frequency.Value, frequencyMhz, r.Slot.Rate, symbolRateKsps)))
                     throw new InvalidDataException("This transmission is already assigned to another tuner");
                 if (!receiver.Slot.Parked) _policy.Cooldown(receiver.Slot.Frequency.Value, DateTime.UtcNow);
+                _policy.Unskip(frequencyMhz, symbolRateKsps);
                 Assign(receiver, frequencyMhz, symbolRateKsps);
             }
             WriteJson(context.Response, 200, new { tuned = true });

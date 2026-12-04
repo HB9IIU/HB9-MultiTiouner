@@ -211,6 +211,7 @@ namespace QocastPlayer
                         built = AppVersion.Built,
                         started = _started,
                         autoTune = _autoTune,
+                        skipped = _policy.SkippedTransmissions().Select(s => new { frequencyMhz = s.Item1, symbolRateKsps = s.Item2 }),
                         scanStatus = _scanStatus,
                         webRtcPort = BrowserVideoRelay.WebRtcPort,
                         receivers = _receivers.Select(receiver => receiver.GetState(_videoRelay.GetDiagnostics(receiver.Number)))

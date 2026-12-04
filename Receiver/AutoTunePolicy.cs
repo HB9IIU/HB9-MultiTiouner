@@ -40,6 +40,8 @@ namespace QocastPlayer.Receiver
         { _skipped.RemoveAll(s=>Same(s.Frequency,frequency,s.Rate,rate)); }
         public bool IsSkipped(double frequency,uint rate)
         { return _skipped.Any(s=>Same(s.Frequency,frequency,s.Rate,rate)); }
+        public List<Tuple<double,uint>> SkippedTransmissions()
+        { return _skipped.Select(s=>Tuple.Create(s.Frequency,s.Rate)).ToList(); }
         public static bool Same(double a,double b,uint rateA,uint rateB)
         { return Math.Abs(a-b)<Math.Max(.035,Math.Min(rateA,rateB)/1000.0*.4); }
         public void Cooldown(double frequency,DateTime now)

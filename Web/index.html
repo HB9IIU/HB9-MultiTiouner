@@ -886,6 +886,14 @@
           });
           context.globalAlpha=1;
         }
+        // Transmissions skipped until they go off air: greyed out. Clicking one tunes it, which lifts the skip.
+        (state.skipped||[]).forEach(s=>{
+          const half=Math.max(.025,(s.symbolRateKsps||333)*1.3/2000),x1=(s.frequencyMhz-half-10490.5)/9*width,x2=(s.frequencyMhz+half-10490.5)/9*width;
+          if(x2<0||x1>width)return;
+          context.save();context.fillStyle='rgba(12,14,16,.6)';context.fillRect(x1,0,x2-x1,height-bandH);
+          context.strokeStyle='rgba(160,170,180,.35)';context.lineWidth=1;context.setLineDash([3,4]);context.strokeRect(x1+.5,.5,Math.max(1,x2-x1-1),height-bandH-1);context.setLineDash([]);
+          context.fillStyle='#9aa3ab';context.font='11px Segoe UI, sans-serif';context.textAlign='center';context.fillText('skipped',(x1+x2)/2,height-bandH-38);context.restore();
+        });
         handles.forEach(handle=>{
           const x=(handle.frequencyMhz-10490.5)/9*width;
           context.strokeStyle=handle.color;context.lineWidth=2;
@@ -982,6 +990,7 @@
           const position=r=>handles.find(h=>h.number===r.number)?.frequencyMhz ?? r.frequencyMhz ?? 10491.5;
           return Math.abs(position(item)-signal.centerMhz)<Math.abs(position(nearest)-signal.centerMhz)?item:nearest;
         });
+        const wasSkipped=(state.skipped||[]).some(s=>Math.abs(s.frequencyMhz-signal.centerMhz)<Math.max(.035,Math.min(s.symbolRateKsps,signal.symbolRateKsps)/1000*.4));
         const centerMhz=Math.round(signal.centerMhz*1000)/1000;
         const handle=handles.find(item=>item.number===receiver.number);
         if(handle){handle.frequencyMhz=centerMhz;handle.symbolRateKsps=signal.symbolRateKsps;draw();}
@@ -990,7 +999,7 @@
           await api('/api/tune',{number:receiver.number,frequencyMhz:centerMhz,symbolRateKsps:signal.symbolRateKsps});
           reconnectVideo(receiver.number);
           await refresh();
-          status.textContent=`Tuner ${receiver.number} tuned to ${centerMhz.toFixed(3)} MHz at ${signal.symbolRateKsps} kS/s.`;
+          status.textContent=`Tuner ${receiver.number} tuned to ${centerMhz.toFixed(3)} MHz at ${signal.symbolRateKsps} kS/s.`+(wasSkipped?' It is no longer skipped.':'');
         }catch(error){
           status.textContent=`Could not tune tuner ${receiver.number}: ${error.message}`;
         }

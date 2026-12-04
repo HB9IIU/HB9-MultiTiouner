@@ -61,7 +61,7 @@ public static class AutoTuneChecks {
    pol.Tick(s,none,true,false,true,true,t.AddSeconds(99));Check(!pol.IsSkipped(10494.02,333),"Skip kept after the transmission was gone");
    for(int i=100;i<103;i++)pol.Tick(s,on,true,false,true,true,t.AddSeconds(i));
    Check(!a.Parked&&a.Frequency==10494,"Transmission not tuned again after it came back");
-   pol.Skip(10496,333,t);pol.Unskip(10496.01,333);Check(!pol.IsSkipped(10496,333),"Unskip failed");
+   pol.Skip(10496,333,t);Check(pol.SkippedTransmissions().Count==1&&pol.SkippedTransmissions()[0].Item2==333,"Skip list not reported");pol.Unskip(10496.01,333);Check(!pol.IsSkipped(10496,333)&&pol.SkippedTransmissions().Count==0,"Unskip failed");
   }
  Console.WriteLine("PASS: stable candidates, duplicate prevention, 10s acquisition, retry cooldown, 5s loss, AutoTune off, movable tuner 1, beacon fallback, stale-feed hold, real detector, skip until gone");
  }

@@ -322,7 +322,7 @@
           </div>
         </article>`;
         column.querySelector('.info-btn').addEventListener('click',event=>{event.stopPropagation();openInfo(receiver.number);});
-        column.querySelector('.ts-btn').addEventListener('click',event=>{event.stopPropagation();openTs(receiver.number);});
+        column.querySelector('.ts-btn:not(.skip-btn)').addEventListener('click',event=>{event.stopPropagation();openTs(receiver.number);});
         column.querySelector('.skip-btn').addEventListener('click',async event=>{event.stopPropagation();try{await api('/api/skip',{number:receiver.number});}catch(error){showError(error);}await refresh();});
         const card = {
           column,

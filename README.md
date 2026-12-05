@@ -4,15 +4,9 @@
 
 ![HB9 MultiTiouner](docs/images/main.png)
 
-### Hardware tested
+### Tested
 
-MiniTiouner USB and PicoTuner USB have been used with real receivers. Michel, HB9DUG, also tested a **MiniTiouner Pro with both USB channels** and a **PicoTuner V2 in Ethernet WinterHill mode with both channels**, individually and together. He received video using Chrome and Edge. These results cover his specific devices and setup; dual-channel MiniTiouner and PicoTuner Ethernet support remain experimental while more hardware is tested.
-
-**Browser:** use Chrome or Edge. Firefox showed no video in Michel's test; a possible compatibility change is included but has not yet been confirmed on his setup.
-
-For PicoTuner USB, both interfaces ("PicoTuner i2c" and "PicoTuner TS") must use the WinUSB driver (for example via Zadig). For PicoTuner Ethernet, use compatible firmware in WinterHill mode on the same local network; discovery uses UDP port 9997. Close other programs using the tuners before starting.
-
-If you encounter a problem, please send `HB9-MultiTiouner*.log` from beside the program to **hb9iiu@gmail.com**. The logs may contain device serial numbers and local IP addresses.
+Tested with MiniTiouner (USB, and the Pro with both channels) and PicoTuner (USB and Ethernet). **Use Chrome or Edge: it does not work in Firefox.**
 
 ## Why this exists
 

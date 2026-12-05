@@ -36,9 +36,9 @@ It is made by an amateur for amateurs, as a hobby. It is **free of charge and no
 ## What you need
 
 - Windows 10 or 11, 64 bit
-- one or more **MiniTiouner** (MiniTiouner, Express or Pro), or a **PicoTuner** (see hardware notes above)
+- one or more **MiniTiouner** (MiniTiouner, Express or Pro), or a **PicoTuner** (USB or Ethernet)
 - the **FTDI D2XX driver** for a MiniTiouner; PicoTuner USB needs WinUSB instead. PicoTuner Ethernet uses the local network.
-- Chrome or Edge (Firefox video is currently unreliable)
+- Chrome or Edge (it does not work in Firefox)
 - an internet connection, for the BATC spectrum and chat
 
 ## Quick start

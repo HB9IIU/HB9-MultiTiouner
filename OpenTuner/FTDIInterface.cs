@@ -69,6 +69,7 @@ namespace opentuner
         byte ftdi_gpio_lowbyte_direction = 0xFF;
 
         private readonly string _deviceSerial;
+        private string _secondSerial;
 
         public FTDIInterface()
         {
@@ -80,6 +81,8 @@ namespace opentuner
                 throw new ArgumentException("A MiniTiouner serial number is required.", nameof(deviceSerial));
             _deviceSerial = deviceSerial.Trim();
         }
+
+        public void SetSecondStreamSerial(string serial) { _secondSerial = serial; }
 
         public static string NormalizeDeviceSerial(string serial)
         {
@@ -753,7 +756,7 @@ namespace opentuner
 
                     Log.Information("Serial Number: " + SerialNumber.ToString());
 
-                    if (_deviceSerial != null && NormalizeDeviceSerial(SerialNumber) != _deviceSerial)
+                    if (_deviceSerial != null && !String.Equals(NormalizeDeviceSerial(SerialNumber), _deviceSerial, StringComparison.OrdinalIgnoreCase) && !String.Equals(NormalizeDeviceSerial(SerialNumber), _secondSerial, StringComparison.OrdinalIgnoreCase))
                     {
                         ftdi_device.Close();
                         continue;
@@ -796,7 +799,7 @@ namespace opentuner
                         ts_port = c;
                     }
 
-                    if (deviceName.Contains("NIM DB tuner B"))
+                    if (deviceName.Contains("NIM DB tuner B") && (_secondSerial == null || String.Equals(NormalizeDeviceSerial(SerialNumber), _secondSerial, StringComparison.OrdinalIgnoreCase)))
                     {
                         Log.Information("Should be the 2nd ts port for a BATC V2 Minitiouner");
                         ts_port2 = c;
@@ -815,7 +818,7 @@ namespace opentuner
                         ts_port = c;
                     }
 
-                    if (deviceName.Contains("MiniTiouner_Pro_TS1 B"))
+                    if (deviceName.Contains("MiniTiouner_Pro_TS1 B") && (_secondSerial == null || String.Equals(NormalizeDeviceSerial(SerialNumber), _secondSerial, StringComparison.OrdinalIgnoreCase)))
                     {
                         Log.Information("Should be the 2nd ts port for a Minitiouner Pro 2 (" + deviceName.ToString() + ")");
                         ts_port2 = c;

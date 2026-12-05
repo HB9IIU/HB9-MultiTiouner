@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
@@ -71,7 +72,9 @@ namespace QocastPlayer.Video
                         if (args.Data.IndexOf("error", StringComparison.OrdinalIgnoreCase) >= 0
                             || args.Data.IndexOf("not found", StringComparison.OrdinalIgnoreCase) >= 0)
                             Log.Warning("Browser video tuner {Number}: {Output}", tunerNumber, args.Data);
-                        else
+                        else if (args.Data.IndexOf("non-existing PPS", StringComparison.OrdinalIgnoreCase) < 0
+                            && args.Data.IndexOf("no frame!", StringComparison.OrdinalIgnoreCase) < 0
+                            && args.Data.IndexOf("Last message repeated", StringComparison.OrdinalIgnoreCase) < 0)
                             Log.Debug("Browser video tuner {Number}: {Output}", tunerNumber, args.Data);
                     }
                 };
@@ -166,6 +169,15 @@ namespace QocastPlayer.Video
             if (!File.Exists(executable))
                 throw new FileNotFoundException("The bundled MediaMTX executable is missing.", executable);
 
+            // Refuse an existing listener instead of mistaking it for our own MediaMTX.
+            foreach (int port in new[] { RtspPort, WebRtcPort })
+            {
+                var probe = new TcpListener(IPAddress.Loopback, port);
+                try { probe.Start(); }
+                catch (SocketException ex) { throw new InvalidOperationException("MediaMTX cannot start: local TCP port " + port + " is already in use.", ex); }
+                finally { probe.Stop(); }
+            }
+
             string configPath = Path.Combine(_runtimeDirectory, "mediamtx.yml");
             var config = new StringBuilder()
                 .AppendLine("logLevel: warn")
@@ -177,16 +189,20 @@ namespace QocastPlayer.Video
                 .AppendLine("hls: no")
                 .AppendLine("srt: no")
                 .AppendLine("webrtc: yes")
-                .AppendLine("webrtcAddress: 127.0.0.1:" + WebRtcPort)
-                .AppendLine("webrtcLocalUDPAddress: 127.0.0.1:" + WebRtcUdpPort)
+                .AppendLine("webrtcAddress: :" + WebRtcPort)
+                .AppendLine("webrtcLocalUDPAddress: :" + WebRtcUdpPort)
                 .AppendLine("webrtcLocalTCPAddress: ''")
-                .AppendLine("webrtcIPsFromInterfaces: no")
+                .AppendLine("webrtcIPsFromInterfaces: yes")
                 .AppendLine("webrtcAdditionalHosts: [127.0.0.1]")
                 .AppendLine("authInternalUsers:")
                 .AppendLine("- user: any")
                 .AppendLine("  ips: [127.0.0.1]")
                 .AppendLine("  permissions:")
                 .AppendLine("  - action: publish")
+                .AppendLine("  - action: read")
+                .AppendLine("- user: any")
+                .AppendLine("  ips: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]")
+                .AppendLine("  permissions:")
                 .AppendLine("  - action: read")
                 .AppendLine("paths:");
 
@@ -213,7 +229,8 @@ namespace QocastPlayer.Video
             _mediaServer.OutputDataReceived += (sender, args) =>
             {
                 if (!String.IsNullOrWhiteSpace(args.Data))
-                    Log.Information("MediaMTX: {Output}", args.Data);
+                    if (args.Data.Contains(" ERR ")) Log.Error("MediaMTX: {Output}", args.Data);
+                    else Log.Warning("MediaMTX: {Output}", args.Data);
             };
             _mediaServer.ErrorDataReceived += (sender, args) =>
             {
@@ -242,6 +259,9 @@ namespace QocastPlayer.Video
                     using (var client = new TcpClient())
                     {
                         client.Connect("127.0.0.1", RtspPort);
+                        Thread.Sleep(300);
+                        if (_mediaServer.HasExited)
+                            throw new InvalidOperationException("MediaMTX exited during startup with code " + _mediaServer.ExitCode + ".");
                         return;
                     }
                 }

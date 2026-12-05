@@ -15,22 +15,28 @@ namespace QocastPlayer
         private static int Main(string[] args)
         {
             bool consoleAttached = ConsoleLog.Attach();
+            if (consoleAttached) ConsoleLog.Welcome();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
             var logging = new LoggerConfiguration()
+                .MinimumLevel.Debug()
                 .WriteTo.File(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "HB9-MultiTiouner.log"),
-                              fileSizeLimitBytes: 5 * 1024 * 1024, rollOnFileSizeLimit: true, retainedFileCountLimit: 2);
+                              fileSizeLimitBytes: 10 * 1024 * 1024, rollOnFileSizeLimit: true, retainedFileCountLimit: 5);
             if (consoleAttached)
-                logging.WriteTo.Sink(new ConsoleLog());
+                logging.WriteTo.Sink(new ConsoleLog(), restrictedToMinimumLevel: Serilog.Events.LogEventLevel.Information);
             Log.Logger = logging.CreateLogger();
             Log.Information("HB9-MultiTiouner {Version} (built {Built}) starting", QocastPlayer.AppVersion.Number, QocastPlayer.AppVersion.Built);
+
+            Log.Information("System: OS {OS}, runtime {Runtime}, {Bits}-bit process, PID {Pid}; log directory {Directory}",
+                Environment.OSVersion, Environment.Version, IntPtr.Size * 8, System.Diagnostics.Process.GetCurrentProcess().Id, AppDomain.CurrentDomain.BaseDirectory);
 
             using (var single = new System.Threading.Mutex(true, "HB9-MultiTiouner", out bool first))
             {
                 if (!first)
                 {
                     Log.Information("Already running, exiting");
+                    Log.CloseAndFlush();
                     return 2;
                 }
 
@@ -88,6 +94,7 @@ namespace QocastPlayer
                 ftdiProblem = ex;
             }
 
+            found.AddRange(PicoEthernetDiscovery.Discover());
             found.AddRange(PicoTunerDiscovery.Discover());      // the two tuners of a PicoTuner, if there is one
             MiniTiounerDevice[] devices = found.ToArray();
 
@@ -129,6 +136,11 @@ namespace QocastPlayer
                 return 1;
             }
 
+            foreach (MiniTiounerDevice device in devices)
+                Log.Information("Tuner {Number}: {Name}, serial {Serial}, USB description {Description}, driver {Driver}, Ethernet {Address}:{Port}, channel {Channel}, board channel {BoardChannel}, second stream {SecondStream}",
+                    tunerNumbers[device.Serial], device.Name, device.Serial, device.UsbDescription, device.DriverVersion,
+                    device.NetworkAddress, device.NetworkBasePort, device.NetworkChannel, device.BoardChannel, device.SecondStreamSerial);
+
             int result;
             using (var app = new BrowserApp(config, devices, tunerNumbers))
                 result = app.Run();
@@ -144,7 +156,7 @@ namespace QocastPlayer
             {
                 foreach (MiniTiounerDevice device in devices)
                 {
-                    var receiver = new ReceiverService(config, device.Serial, device.PicoTuner, device.PicoKey);
+                    var receiver = new ReceiverService(config, device.Serial, device.PicoTuner, device.PicoKey, device.PrimarySerial, device.SecondStreamSerial, device.BoardChannel, device.NetworkAddress, device.NetworkBasePort, device.NetworkChannel);
                     receivers.Add(receiver);
                     receiver.Start();
                 }

@@ -1,27 +1,18 @@
 # HB9 MultiTiouner
 
-**Receive QO-100 DATV with several MiniTiouners (and, experimentally, PicoTuners) at once, in your web browser.**
+**Receive QO-100 DATV with multiple MiniTiouners and PicoTuners at once, in your web browser.**
 
 ![HB9 MultiTiouner](docs/images/main.png)
 
-> ### PicoTuner support: NOT tested on real hardware
-> | | Status |
-> |---|---|
-> | **MiniTiouner** (MiniTiouner, Express, Pro) | Supported, tested with real hardware |
-> | **PicoTuner** | **Experimental. Never tested with a real PicoTuner.** |
->
-> HB9 MultiTiouner can also use PicoTuners: both tuners of each one, and several PicoTuners at the same time. **It should normally work, but I cannot promise it.** I do not have a PicoTuner and I do not know anybody who could test it for me, so I could only try it with **emulators** (Raspberry Pi Pico boards that pretend to be a PicoTuner).
->
-> - **Tested with the emulators:** finding the PicoTuner, tuning, lock, video, both tuners at the same time, two PicoTuners at the same time, unplugging and plugging in again.
-> - **Not tested, because an emulator cannot show it:** reception of a real signal, LNB power and the 22 kHz tone, how a real PicoTuner behaves on USB at full data rate, and anything specific to a particular PicoTuner version.
->
-> **If you own a PicoTuner, please try it and tell me how it went, good or bad. Your feedback is very welcome and it is the only way I can make this work properly.** Please open an issue on GitHub or write to me at the e-mail address on my [QRZ.com page](https://www.qrz.com/db/HB9IIU). The file `HB9-MultiTiouner.log` next to the program helps a lot, please attach it.
->
-> To use a PicoTuner, its two USB interfaces ("PicoTuner i2c" and "PicoTuner TS") must be bound to the WinUSB driver (for example with Zadig). Only one program can use a PicoTuner at a time, so close OpenTuner first.
+### Hardware tested
 
-![HB9 MultiTiouner 0.2.0 with three MiniTiouners and four PicoTuner tuners](docs/images/main-picotuner.png)
+MiniTiouner USB and PicoTuner USB have been used with real receivers. Michel, HB9DUG, also tested a **MiniTiouner Pro with both USB channels** and a **PicoTuner V2 in Ethernet WinterHill mode with both channels**, individually and together. He received video using Chrome and Edge. These results cover his specific devices and setup; dual-channel MiniTiouner and PicoTuner Ethernet support remain experimental while more hardware is tested.
 
-*Version 0.2.0 with three MiniTiouners (cards 1 to 3, real QO-100 stations) and the four tuners of two PicoTuners (cards 4 to 7). The four PicoTuner cards show the test picture of PicoTuner emulators, not a real PicoTuner receiving a signal.*
+**Browser:** use Chrome or Edge. Firefox showed no video in Michel's test; a possible compatibility change is included but has not yet been confirmed on his setup.
+
+For PicoTuner USB, both interfaces ("PicoTuner i2c" and "PicoTuner TS") must use the WinUSB driver (for example via Zadig). For PicoTuner Ethernet, use compatible firmware in WinterHill mode on the same local network; discovery uses UDP port 9997. Close other programs using the tuners before starting.
+
+If you encounter a problem, please send `HB9-MultiTiouner*.log` from beside the program to **hb9iiu@gmail.com**. The logs may contain device serial numbers and local IP addresses.
 
 ## Why this exists
 
@@ -31,13 +22,15 @@ It is made by an amateur for amateurs, as a hobby. It is **free of charge and no
 
 ## What it does
 
-- Finds every connected MiniTiouner (and, experimentally, PicoTuner) and numbers them. The numbers are remembered by USB serial number. A PicoTuner has none, so it is remembered by the USB port it is plugged into.
+- Finds connected MiniTiouners and PicoTuners and remembers their tuner numbers. USB PicoTuners are identified by their USB connection; Ethernet PicoTuners are discovered on the local network.
 - Shows the QO-100 wideband spectrum (the BATC feed) with a marker for each tuner.
 - **LNB setting:** for LNBs that are not 9750 MHz, type your LNB frequency in the **Settings** window. It is applied at once and remembered.
-- **Calibration:** every LNB and tuner has a small frequency error. One button measures it on the beacon, separately for each tuner, and corrects it.
+- **Frequency offset:** measure each tuner against the beacon and apply a correction.
 - **Click a signal** in the spectrum, or drag a numbered marker, to tune a tuner.
 - **AutoTune** gives the stations it finds to free tuners by itself. The beacon (10491.500 MHz) only gets a tuner when one is spare.
 - Shows the pictures in the browser, with sound per tuner and a small audio level meter.
+- **Double QSO:** select two receivers and show their pictures side by side.
+- **Stations heard:** view reception history and a timeline.
 - **Stream out:** sends each tuner's video to VLC, OBS or another PC on your home network (UDP multicast).
 - **Record:** saves every transmission, except the beacon, into a `Recordings` folder, one folder per callsign.
 - **Transport stream info:** a card per tuner with the service name, PIDs, bitrates, codec, picture size and error counters.
@@ -49,9 +42,9 @@ It is made by an amateur for amateurs, as a hobby. It is **free of charge and no
 ## What you need
 
 - Windows 10 or 11, 64 bit
-- one or more **MiniTiouner** (MiniTiouner, Express or Pro), or a **PicoTuner** (experimental, see the note at the top)
-- the **FTDI D2XX driver** (the one your MiniTiouner needs anyway). A PicoTuner needs the WinUSB driver instead (see the note at the top)
-- a modern browser (Edge, Chrome, Firefox)
+- one or more **MiniTiouner** (MiniTiouner, Express or Pro), or a **PicoTuner** (see hardware notes above)
+- the **FTDI D2XX driver** for a MiniTiouner; PicoTuner USB needs WinUSB instead. PicoTuner Ethernet uses the local network.
+- Chrome or Edge (Firefox video is currently unreliable)
 - an internet connection, for the BATC spectrum and chat
 
 ## Quick start
@@ -59,9 +52,17 @@ It is made by an amateur for amateurs, as a hobby. It is **free of charge and no
 1. Download the zip from the [Releases](../../releases) page and unzip it anywhere. It is portable: everything stays in that one folder.
 2. Connect your MiniTiouner(s) or PicoTuner(s) and close any other program that uses them (OpenTuner, the MiniTiouner app).
 3. Start `HB9-MultiTiouner.exe`. Your browser opens at `http://127.0.0.1:47322`.
-4. Check the list of detected tuners. It starts by itself after three seconds, or press **Start receiving**.
+4. Check the list of detected tuners, then press **Start receiving** or wait for automatic start.
 
-The page is only reachable from your own PC. There is a small icon in the system tray to open the page again or to quit.
+The local page opens on the Windows PC. A small icon in the system tray can open it again or quit the program.
+
+## OBS Browser Source on another computer
+
+The program exposes the existing page on private IPv4 network addresses. Open **Stream out** to find the available URLs, then add `?obs=1` to the address for an OBS **Browser Source** showing the spectrum and receiver cards, for example `http://192.168.0.5:47323/?obs=1`. Start reception from the normal page first. Use a viewport size that suits your OBS scene. The Windows PC and the tuners must remain running, and the computers must be on the same network.
+
+Windows Firewall may need to allow the app and MediaMTX on the private network: TCP 47323 (page), TCP 18889 and UDP 18190 (browser video). The page has no password: anyone who can reach it can view and control the receivers. Do not expose these ports to the internet. The app exits after the last page closes, including an OBS browser source.
+
+The Browser Source workflow has not yet been verified from a separate Linux OBS computer. Individual tuner streams remain available through the Media Source method below.
 
 ## Stream out to VLC or OBS
 
@@ -83,7 +84,7 @@ The callsign is taken from the service name of the station. If there is none, th
 
 **LNB frequency:** press **Settings** in the header and type the frequency printed on your LNB (many use 9750 MHz). It is applied at once to all tuners and remembered. The window tells you if the value cannot work with the QO-100 band.
 
-**Calibration:** in the same window, **Calibrate with the beacon** measures the frequency error of each tuner. Every tuner is tuned away and back to the beacon (10491.500 MHz) four times, and the readings are averaged. The correction is saved for each tuner (by its USB serial number) and added to every frequency it receives. Press *Start receiving* first. It takes about a minute, the tuners go back to what they were doing afterwards, and AutoTune and recording pause meanwhile. Run it again whenever the LNB has changed or is warming up. A correction that is clearly too large, or readings that disagree, are refused with a message.
+**Frequency offset:** in the same window, **Measure offset using the beacon** measures the frequency error of each tuner. Every tuner is tuned away and back to the beacon (10491.500 MHz) four times, and the readings are averaged. The correction is saved for each tuner (by its USB serial number) and added to every frequency it receives. Press *Start receiving* first. It takes about a minute, the tuners go back to what they were doing afterwards, and AutoTune and recording pause meanwhile. Run it again whenever the LNB has changed or is warming up. A correction that is clearly too large, or readings that disagree, are refused with a message.
 
 **Updates:** a little after it starts, and then once a day, the program asks GitHub whether a newer version has been released. If so, a bar appears under the header with a link to the download page; "Later" hides it for that version. Only the list of versions of this program is asked for, and nothing about you or your radio is sent. You can switch the check off in **Settings**.
 
@@ -113,6 +114,6 @@ The tuner code comes from [Open Tuner](https://github.com/tomvdb/open_tuner) by 
 
 ## Contact
 
-Open an issue on GitHub, or write to me at the e-mail address on my [QRZ.com page](https://www.qrz.com/db/HB9IIU).
+Open an issue on GitHub, or write to **hb9iiu@gmail.com**.
 
 73, **HB9IIU**

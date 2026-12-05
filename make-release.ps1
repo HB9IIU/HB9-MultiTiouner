@@ -19,7 +19,7 @@ Remove-Item $stage, "$dist\$name.zip" -Recurse -Force -ErrorAction SilentlyConti
 New-Item -ItemType Directory $stage -Force | Out-Null
 
 Get-ChildItem $out -File | Where-Object { $_.Extension -in '.exe', '.dll', '.config' } | Copy-Item -Destination $stage
-Copy-Item "$root\Web", "$root\tools" -Destination $stage -Recurse
+Copy-Item "$root\Web", "$root\tools", "$root\docs" -Destination $stage -Recurse
 foreach ($file in 'LICENSE', 'NOTICE.md', 'README.md', 'CHANGELOG.md', 'player.example.json') { Copy-Item "$root\$file" $stage }
 
 Compress-Archive -Path $stage -DestinationPath "$dist\$name.zip"

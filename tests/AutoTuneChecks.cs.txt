@@ -15,8 +15,8 @@ public static class AutoTuneChecks {
   policy.Tick(slots,found,true,true,true,true,now.AddSeconds(28));Check(!two.Parked,"Retry cooldown did not expire");
   two.Locked=true;policy.Tick(slots,found,true,true,true,false,now.AddSeconds(29));Check(two.HadLock,"Lock not recorded");
   two.Locked=false;policy.Tick(slots,new List<QocastPlayer.Receiver.ScanCarrier>(),true,true,true,false,now.AddSeconds(30));
-  policy.Tick(slots,new List<QocastPlayer.Receiver.ScanCarrier>(),true,true,true,false,now.AddSeconds(34));Check(!two.Parked,"Loss parked too early");
-  policy.Tick(slots,new List<QocastPlayer.Receiver.ScanCarrier>(),true,true,true,false,now.AddSeconds(35));Check(two.Parked,"5-second loss failed");
+  policy.Tick(slots,new List<QocastPlayer.Receiver.ScanCarrier>(),true,true,true,false,now.AddSeconds(32));Check(!two.Parked,"Loss parked too early");
+  policy.Tick(slots,new List<QocastPlayer.Receiver.ScanCarrier>(),true,true,true,false,now.AddSeconds(33));Check(two.Parked,"3-second loss failed");
   policy.Tick(slots,found,true,true,true,false,now.AddSeconds(60));Check(two.Parked,"Auto off assigned station");
   one.Assign(10496,500,now.AddSeconds(70));one.Locked=true;
   policy.Tick(slots,found,true,true,true,false,now.AddSeconds(71));Check(one.Frequency==10496,"Moved tuner one overridden");
@@ -25,6 +25,13 @@ public static class AutoTuneChecks {
   policy.Tick(slots,found,false,false,true,true,now.AddSeconds(100));Check(two.Parked,"Stale feed assigned station");
   ushort[] frame=new ushort[1801];for(int i=0;i<frame.Length;i++){double f=10490.5+i*.005;frame[i]=(ushort)(9000+i*2+(Math.Abs(f-10491.5)<.8?25000:0)+(Math.Abs(f-10494)<.25?22000:0));}
   bool beacon;var detected=QocastPlayer.Receiver.BatcMonitor.Detect(frame,out beacon);Check(beacon&&detected.Count==1&&Math.Abs(detected[0].FrequencyMhz-10494)<.02,"Carrier detector failed");
+  // Adjacent carriers can have a valley above the noise floor yet below the AutoTune level.
+  {
+   ushort[] adjacent=new ushort[1801];
+   for(int i=0;i<adjacent.Length;i++) { double f=10490.5+i*.005; adjacent[i]=(ushort)(9000+(Math.Abs(f-10491.5)<.75?30000:0)+(Math.Abs(f-10496.2)<.24?24000:0)+(Math.Abs(f-10496.75)<.16?24000:0)+(f>10496.44&&f<10496.59?5000:0)); }
+   bool b; var split=QocastPlayer.Receiver.BatcMonitor.Detect(adjacent,out b,.45);
+   Check(b && split.Count==2 && Math.Abs(split[0].FrequencyMhz-10496.2)<.04 && Math.Abs(split[1].FrequencyMhz-10496.75)<.04,"Adjacent carriers merged across raised valley");
+  }
    // Beacon only on a spare tuner; a station takes the beacon tuner when none is parked.
   {
    var pol=new QocastPlayer.Receiver.AutoTunePolicy();var t0=new DateTime(2026,2,1);
@@ -42,6 +49,17 @@ public static class AutoTuneChecks {
    Check(!a.OnBeacon&&a.Frequency==10496&&b.Frequency==10494,"Beacon did not yield to a station");
    a.Locked=true;b.Locked=true;pol.Tick(s2,two1,true,true,true,true,t0.AddSeconds(30));pol.Tick(s2,two1,true,true,true,true,t0.AddSeconds(40));
    Check(!a.OnBeacon&&!b.OnBeacon,"Beacon shown although all tuners carry stations");
+  }
+ {
+   var pol=new QocastPlayer.Receiver.AutoTunePolicy();var t=new DateTime(2026,3,1);
+   var a=new QocastPlayer.Receiver.TunerSlot{Number=1,Connected=true,Reserved=true};
+   var b=new QocastPlayer.Receiver.TunerSlot{Number=2,Connected=true};
+   var both=new List<QocastPlayer.Receiver.TunerSlot>{a,b};var carriers=new List<QocastPlayer.Receiver.ScanCarrier>{new QocastPlayer.Receiver.ScanCarrier{FrequencyMhz=10494,SymbolRateKsps=333}};
+   for(int i=0;i<3;i++)pol.Tick(both,carriers,true,true,true,true,t.AddSeconds(i));
+   Check(a.Parked&&!b.Parked,"AutoTune used reserved tuner");
+   a.Assign(10496,333,t);a.Reserved=true;a.Locked=false;
+   pol.Tick(both,carriers,true,true,true,true,t.AddSeconds(20));
+   Check(!a.Parked,"Reserved tuner was released after timeout");
   }
   {
    // Skip until gone: ignored while on air (even drifting or with the scan down), forgotten 10 s after it disappears.
@@ -63,6 +81,6 @@ public static class AutoTuneChecks {
    Check(!a.Parked&&a.Frequency==10494,"Transmission not tuned again after it came back");
    pol.Skip(10496,333,t);Check(pol.SkippedTransmissions().Count==1&&pol.SkippedTransmissions()[0].Item2==333,"Skip list not reported");pol.Unskip(10496.01,333);Check(!pol.IsSkipped(10496,333)&&pol.SkippedTransmissions().Count==0,"Unskip failed");
   }
- Console.WriteLine("PASS: stable candidates, duplicate prevention, 10s acquisition, retry cooldown, 5s loss, AutoTune off, movable tuner 1, beacon fallback, stale-feed hold, real detector, skip until gone");
+ Console.WriteLine("PASS: stable candidates, duplicate prevention, 10s acquisition, retry cooldown, 3s loss, AutoTune off, movable tuner 1, beacon fallback, stale-feed hold, real detector, skip until gone");
  }
 }

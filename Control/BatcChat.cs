@@ -75,7 +75,7 @@ namespace QocastPlayer.Control
         // False (with the reason) if the message cannot go: no identity, nothing to say, not connected.
         public bool Send(string callsign, string name, string text, out string error)
         {
-            string call = Clean(callsign, 20).ToUpperInvariant(), who = Clean(name, 30);
+            string call = Clean(callsign, 20), who = Clean(name, 30);
             string nick = call.Length == 0 ? who : who.Length == 0 ? call : call + " " + who;
             string words = Clean(text, 500);
             error = null;

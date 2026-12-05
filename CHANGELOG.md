@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- Add experimental PicoTuner Ethernet discovery and reception in WinterHill mode, and dual-channel MiniTiouner Pro support. Michel HB9DUG tested both channels of each device, separately and together, with video in Chrome and Edge. Thank you, Michel, for your help and testing!
+- Add Double QSO view and stations-heard history.
+- AutoTune: a Skip button on a tuner frees it and ignores that transmission until it goes off air; skipped signals are greyed out on the spectrum (click one to tune it again).
+- Improve AutoTune detection and add an adjustable threshold.
+- Improve frequency-offset settings, signal details, receiver cards, chat (opens faster) and startup dialogs.
+- Clear the previous station identity when retuning.
+- Improve diagnostic logs and detect MediaMTX port conflicts at startup.
+- Firefox video did not work in Michel's test. A possible compatibility improvement is included but still needs verification; Chrome or Edge are recommended.
+
 ## 0.2.0
 
 - PicoTuner support (experimental): both tuners of a PicoTuner, and several PicoTuners at once. Tested with PicoTuner emulators only, not yet with real hardware.

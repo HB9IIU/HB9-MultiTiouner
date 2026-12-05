@@ -26,6 +26,26 @@ namespace QocastPlayer
             return true;
         }
 
+        public static void Welcome()
+        {
+            try
+            {
+                Console.WriteLine();
+                Console.WriteLine("  ===============================================================");
+                Console.WriteLine("   HB9 MultiTiouner  v{0}   -   MULTI TUNER  -  QO-100 DATV", AppVersion.Number);
+                Console.WriteLine("   by HB9IIU        (built {0})", AppVersion.Built);
+                Console.WriteLine("  ===============================================================");
+                Console.WriteLine("   Hello, and welcome! Watch several DATV stations at once.");
+                Console.WriteLine("   Free software under the GNU General Public License v3.0.");
+                Console.WriteLine("   Contact: hb9iiu@gmail.com");
+                Console.WriteLine("   73 and happy DATV watching!");
+                Console.WriteLine("  ---------------------------------------------------------------");
+                Console.WriteLine();
+            }
+            catch (IOException) { }
+            catch (ObjectDisposedException) { }
+        }
+
         public void Emit(LogEvent logEvent)
         {
             lock (_sync)

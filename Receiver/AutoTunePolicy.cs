@@ -9,7 +9,7 @@ namespace QocastPlayer.Receiver
         public int Number;
         public double? Frequency;
         public uint Rate;
-        public bool Connected, Locked, HadLock;
+        public bool Connected, Locked, HadLock, Reserved;
         public DateTime AssignedAt;
         public DateTime? LostAt;
         public bool Parked { get { return !Frequency.HasValue; } }
@@ -50,11 +50,11 @@ namespace QocastPlayer.Receiver
         {
             var actions=new List<TuneAction>();
             _cooldown.RemoveAll(x=>x.Item2<=now);
-            foreach(var slot in slots.Where(s=>!s.Parked))
+            foreach(var slot in slots.Where(s=>!s.Parked&&!s.Reserved))
             {
                 if(slot.Locked){slot.HadLock=true;slot.LostAt=null;continue;}
                 if(slot.HadLock && !slot.LostAt.HasValue)slot.LostAt=now;
-                bool timeout=slot.HadLock ? now-slot.LostAt.Value>=TimeSpan.FromSeconds(5) : now-slot.AssignedAt>=TimeSpan.FromSeconds(10);
+                bool timeout=slot.HadLock ? now-slot.LostAt.Value>=TimeSpan.FromSeconds(3) : now-slot.AssignedAt>=TimeSpan.FromSeconds(10);
                 // A tuner on the beacon keeps searching for it; it is given up only for a station.
                 if(timeout && !slot.OnBeacon)
                 { Cooldown(slot.Frequency.Value,now);slot.Park();actions.Add(new TuneAction{Slot=slot}); }
@@ -84,15 +84,15 @@ namespace QocastPlayer.Receiver
                     if(_cooldown.Any(x=>Math.Abs(x.Item1-candidate.FrequencyMhz)<.06))continue;
                     if(IsSkipped(candidate.FrequencyMhz,candidate.SymbolRateKsps))continue;
                     if(slots.Any(s=>!s.Parked&&Same(s.Frequency.Value,candidate.FrequencyMhz,s.Rate,candidate.SymbolRateKsps)))continue;
-                    var slot=slots.Where(s=>s.Parked&&s.Connected).OrderBy(s=>s.Number).FirstOrDefault()
-                        ?? slots.Where(s=>s.OnBeacon&&s.Connected).OrderBy(s=>s.Number).FirstOrDefault();
+                    var slot=slots.Where(s=>s.Parked&&s.Connected&&!s.Reserved).OrderBy(s=>s.Number).FirstOrDefault()
+                        ?? slots.Where(s=>s.OnBeacon&&s.Connected&&!s.Reserved).OrderBy(s=>s.Number).FirstOrDefault();
                     if(slot==null)break;
                     slot.Assign(candidate.FrequencyMhz,candidate.SymbolRateKsps,now);
                     actions.Add(new TuneAction{Slot=slot,Carrier=candidate});
                 }
             }
             // The beacon is shown only on a tuner that is left over, whether or not AutoTune is on.
-            var free=slots.Where(s=>s.Parked&&s.Connected).OrderBy(s=>s.Number).FirstOrDefault();
+            var free=slots.Where(s=>s.Parked&&s.Connected&&!s.Reserved).OrderBy(s=>s.Number).FirstOrDefault();
             if(beaconVisible&&free!=null&&!slots.Any(s=>s.OnBeacon))
             {
                 if(!_freeSince.HasValue)_freeSince=now;

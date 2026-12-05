@@ -27,6 +27,9 @@ namespace opentuner
         public const byte TS_TABLE_SDT = 0x42;
 
         TSDataCallback ts_data_callback = null;
+        private volatile bool stopped;
+
+        public void Stop() { stopped = true; }
 
         //ConcurrentQueue<byte> parser_ts_data_queue = null;
         //CircularBuffer parser_ts_data_queue = null;
@@ -51,7 +54,7 @@ namespace opentuner
 
             try
             {
-                while (true)
+                while (!stopped)
                 {
                     int ts_data_count = parser_ts_data_queue.Count;
 
@@ -70,7 +73,7 @@ namespace opentuner
 
                                 int byte_counter = 0;
 
-                                while (byte_counter < TS_PACKET_SIZE)
+                                while (byte_counter < TS_PACKET_SIZE && !stopped)
                                 {
                                     byte data;
 
@@ -82,6 +85,8 @@ namespace opentuner
                                     }
 
                                 }
+
+                                if (stopped) return;
 
                                 //Log.Information("TS Packet Received");
 

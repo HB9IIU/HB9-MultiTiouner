@@ -18,3 +18,9 @@ player.json
 
 
 
+
+.venv-pico-test/
+tests/pico-sample.ts
+
+heard.json
+heard.json.tmp

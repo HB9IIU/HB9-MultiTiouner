@@ -29,11 +29,11 @@
     .tuner-identity{display:flex;align-items:center;gap:12px;min-width:0}.tuner-number{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border:1px solid var(--channel);border-radius:9px;background:transparent;color:var(--channel);font:500 19px Consolas,monospace}
     .heading-name{min-width:0;display:flex;flex-direction:column;gap:3px}.heading-name strong{font-size:16px;font-weight:600;letter-spacing:.01em}.heading-name strong,.provider{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.provider{font-size:12px;color:var(--muted)}
     .header-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}.badge-state{font-size:10px;letter-spacing:.035em;font-weight:600;padding:4px 6px;border-radius:4px;max-width:85px;white-space:normal;background:#343839;color:#c0c6c3}.badge-state.locked{background:#243d32;color:#a5d7b8}
-    .video-frame{position:relative;aspect-ratio:16/9;background:#000}.video-frame video{display:block;width:100%;height:100%;object-fit:contain}.video-frame.can-expand{cursor:zoom-in}.video-message{position:absolute;inset:0;display:grid;place-items:center;color:#b5bbb6;text-align:center;padding:24px;font-size:14px;pointer-events:none}.video-message:empty{display:none}
+    .video-frame{position:relative;aspect-ratio:16/9;background:#000}.video-frame video{display:block;width:100%;height:100%;object-fit:contain}.video-frame.can-expand{cursor:zoom-in}.video-message{position:absolute;inset:0;display:grid;place-items:center;color:#c9d0cc;text-align:center;padding:18px;font-size:clamp(16px,1.1vw,20px);line-height:1.4;pointer-events:none}.video-message:empty{display:none}
     .card-details{padding:12px 16px 15px}.stat{min-width:0;text-align:center}.stat label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.stat strong{display:block;font:500 16px Consolas,monospace;margin-top:5px;color:var(--ink)}
     .frequency-eye{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px;min-height:96px;border-bottom:1px solid var(--line);padding:4px 0 12px;text-align:left}.frequency-eye>div{min-width:0}.freq-shown{font:500 25px Consolas,monospace;letter-spacing:-.04em;margin-top:5px;white-space:nowrap}.carrier-shown{font:11px Consolas,monospace;line-height:1.5;margin-top:4px;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9da69f}
     .stats-row{display:grid;grid-template-columns:1fr 1fr 1.8fr;gap:0;margin-top:14px}.stats-row .stat{padding:0 10px;border-right:1px solid var(--line)}.stats-row .stat:first-child{padding-left:0}.stats-row .stat:last-child{border-right:0;padding-right:0}.mode{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mode-stat strong{font-size:14px;line-height:19px}
-    .card-heading{padding:10px 16px;min-height:64px}.header-controls{gap:10px}.header-eye{display:flex;align-items:center;padding-left:10px;border-left:1px solid var(--line)}.header-eye>div{min-height:0!important;gap:7px!important}.header-eye canvas{width:46px!important;height:46px!important}.header-eye span{flex:0 0 auto!important;width:auto!important;font-size:11px!important;line-height:15px!important;color:var(--muted)!important}
+    .card-heading{padding:10px 16px;min-height:64px}.header-controls{gap:10px}.header-eye{display:flex;align-items:center;padding-left:10px;border-left:1px solid var(--line)}.header-eye>div{min-height:0!important;gap:7px!important}.header-eye canvas{width:46px!important;height:46px!important}.header-eye span{text-align:center;flex:0 0 auto!important;width:auto!important;font-size:11px!important;line-height:15px!important;color:var(--muted)!important}
     .card-details{padding:14px 16px 16px}.stats-row{grid-template-columns:1.5fr .8fr 1fr 1.5fr;margin-top:0;align-items:start}.stats-row .stat{text-align:left;padding:0 14px}.stats-row .freq-stat{padding-left:0}.stats-row .freq-shown{margin-top:3px}.stats-row .carrier-shown{margin-top:3px}.stats-row .stat:not(.freq-stat) strong{margin-top:8px}
     .info-btn{display:inline-grid;place-items:center;vertical-align:-2px;margin-left:6px;padding:0;width:16px;height:16px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}.info-btn:hover{color:var(--amber)}
     .info-dialog{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 32px));padding:0;border:1px solid var(--line);border-radius:12px;background:#151819;color:var(--ink);box-shadow:0 24px 90px #000a;overflow:hidden}.info-dialog::backdrop{background:#080b0de0;backdrop-filter:blur(4px)}
@@ -41,18 +41,21 @@
     .info-close{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}.info-close:hover{background:#ffffff0b;color:var(--ink)}.info-close:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
     .info-list{margin:0;padding:6px 20px 10px}.info-list>div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:11px 0;border-bottom:1px solid var(--line)}.info-list>div:last-child{border-bottom:0}.info-list dt{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400;white-space:nowrap}.info-list dd{margin:0;font:500 18px Consolas,monospace;text-align:right;overflow-wrap:anywhere;color:var(--ink)}
     .chat-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;font-size:13px;color:var(--ink);background:transparent;border:1px solid #4a504e;border-radius:7px;cursor:pointer}.chat-btn:hover{border-color:var(--amber);color:var(--amber)}.chat-badge{background:#c4584d;color:#fff;border-radius:9px;font-size:11px;font-weight:600;padding:0 6px;line-height:17px}
-    #chat-panel{display:none;position:fixed;top:64px;right:28px;width:min(440px,calc(100vw - 32px));height:min(70vh,640px);min-width:300px;min-height:280px;z-index:1030;flex-direction:column;background:#151819;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px #000c;resize:both;overflow:hidden}#chat-panel.open{display:flex}
-    #chat-head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#1d2022;border-top:3px solid var(--amber);border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}#chat-head strong{font-size:14px;font-weight:600;white-space:nowrap}
-    #chat-status{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #chat-who{background:none;border:0;padding:0;color:var(--amber);font-size:12px;cursor:pointer}#chat-close{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}#chat-close:hover{background:#ffffff0b;color:var(--ink)}
-    #chat-who-list{display:none;flex-wrap:wrap;gap:2px 14px;max-height:110px;overflow-y:auto;padding:7px 14px;border-bottom:1px solid var(--line);font-size:12px;color:#c9d0cc}#chat-who-list.open{display:flex}
-    #chat-id{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line)}#chat-as{flex:1 0 100%;font-size:12px;color:var(--muted)}
-    #chat-panel input{flex:1 1 110px;min-width:0;padding:6px 10px;font-size:13px;color:var(--ink);background:#101213;border:1px solid var(--line);border-radius:7px}#chat-panel input:focus{outline:1px solid var(--amber);border-color:var(--amber)}#chat-panel input:disabled{opacity:.55}
-    #chat-messages{flex:1;overflow-y:auto;padding:10px 14px;font-size:14px;line-height:1.4}.cmsg{margin-bottom:6px;overflow-wrap:anywhere}.cmsg-time{color:#7c8584;font-size:12px;margin-right:6px}.cmsg-name{color:var(--amber);font-weight:500;margin-right:6px}.cmsg.mine .cmsg-name{color:var(--mint)}
-    #chat-form{display:flex;gap:6px;padding:9px;border-top:1px solid var(--line)}#chat-send{padding:6px 14px;font-size:13px;color:#171914;background:#dfb35b;border:0;border-radius:7px;font-weight:600;cursor:pointer}#chat-send:disabled{opacity:.45;cursor:default}
+    #chat-panel{display:none;position:fixed;top:max(8px,calc((100vh - min(70vh, 640px))/2));left:max(8px,calc((100vw - min(880px, 100vw - 32px))/2));width:min(880px,calc(100vw - 32px));height:min(70vh,640px);min-width:300px;min-height:280px;z-index:1030;flex-direction:column;background:#151819;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px #000c;resize:both;overflow:hidden}#chat-panel.open{display:flex}
+    #chat-head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#1d2022;border-top:3px solid var(--amber);border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}#chat-head strong{font-size:19px;font-weight:600;white-space:nowrap}
+    #chat-status{flex:1;min-width:0;font-size:15px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #chat-who{background:none;border:0;padding:0;color:var(--amber);font-size:15px;cursor:pointer}#chat-close{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}#chat-close:hover{background:#ffffff0b;color:var(--ink)}
+    #chat-who-list{display:none;flex-wrap:wrap;gap:2px 14px;max-height:110px;overflow-y:auto;padding:7px 14px;border-bottom:1px solid var(--line);font-size:15px;color:#c9d0cc}#chat-who-list.open{display:flex}
+    #chat-id{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line)}#chat-as{flex:1 0 100%;font-size:14px;color:var(--muted)}
+    #chat-panel input{flex:1 1 110px;min-width:0;padding:6px 10px;font-size:16px;color:var(--ink);background:#101213;border:1px solid var(--line);border-radius:7px}#chat-panel input:focus{outline:1px solid var(--amber);border-color:var(--amber)}#chat-panel input:disabled{opacity:.55}
+    #chat-search-row{display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--line)}#chat-search-row input{width:100%}#chat-search-count{color:var(--muted);font-size:14px;white-space:nowrap}
+    #chat-messages{flex:1;overflow-y:auto;padding:10px 14px;font-size:17px;line-height:1.4}.cmsg{margin-bottom:6px;overflow-wrap:anywhere}.cmsg-time{color:#7c8584;font-size:14px;margin-right:6px}.cmsg-name{color:var(--amber);font-weight:500;margin-right:6px}.cmsg.mine .cmsg-name{color:var(--mint)}
+    #chat-form{display:flex;gap:6px;padding:9px;border-top:1px solid var(--line)}#chat-send{padding:6px 14px;font-size:16px;color:#171914;background:#dfb35b;border:0;border-radius:7px;font-weight:600;cursor:pointer}#chat-send:disabled{opacity:.45;cursor:default}
+    .cmsg-name,#chat-who-list span{cursor:pointer}.cmsg-name:hover,#chat-who-list span:hover{text-decoration:underline}
+    #chat-filter{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 14px;background:#25251a;border-bottom:1px solid var(--line);font-size:15px}#chat-filter[hidden]{display:none}#chat-all{padding:3px 11px;color:var(--ink);background:transparent;border:1px solid #6e5a35;border-radius:6px;cursor:pointer}#chat-all:hover{color:var(--amber)}
     #chat-note{padding:0 14px 6px;font-size:12px;color:#e08a7f}#chat-note:empty{display:none}
     .quit-btn{display:inline-flex;align-items:center;gap:7px;margin-left:6px;padding:7px 14px;font-size:13px;font-weight:500;color:#e8aca2;background:#c4584d14;border:1px solid #6e3b36;border-radius:7px;cursor:pointer}.quit-btn:hover{color:#fff;background:#c4584d3a;border-color:#c4584d}.quit-btn:disabled{opacity:.5;cursor:default}.quit-btn.solid{color:#fff;background:#b4483d;border-color:#b4483d}.quit-btn.solid:hover{background:#c4584d}
-    #quit-dialog{width:min(420px,calc(100% - 32px))}.quit-text{margin:0;padding:18px 20px 6px;font-size:14px;line-height:1.5;color:#c9d0cc}.quit-actions{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px 18px}
+    #quit-dialog{width:min(520px,calc(100% - 32px))}#quit-dialog .info-header{padding:18px 24px}#quit-dialog .info-header strong{font-size:21px}.quit-text{margin:0;padding:22px 24px 4px;font-size:17px;line-height:1.55;color:#c9d0cc}.quit-actions{display:flex;justify-content:flex-end;gap:10px;padding:18px 24px 24px}#quit-dialog .quit-actions button{padding:9px 20px;font-size:16px}
     #startup-toast{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1060;width:min(400px,calc(100% - 32px));background:#151819;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 90px #000c;overflow:hidden;opacity:1;transition:opacity .35s;cursor:pointer}#startup-toast.show{display:block}#startup-toast.fade{opacity:0}
     .st-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#1d2022;border-top:3px solid var(--amber);border-bottom:1px solid var(--line);font-size:15px}.st-head strong{font-weight:600}.st-head .info-close{margin-left:auto;margin-right:-6px}
     .st-spin{width:16px;height:16px;border:2px solid #4a504e;border-top-color:var(--amber);border-radius:50%;animation:st-turn .9s linear infinite}.st-done .st-spin{animation:none;border-color:var(--mint)}@keyframes st-turn{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.st-spin{animation:none}}
@@ -61,7 +64,7 @@
     #out-rows{padding:4px 20px 6px}.out-row{display:grid;grid-template-columns:34px 1fr;gap:4px 14px;padding:13px 0;border-bottom:1px solid var(--line)}.out-row:last-child{border-bottom:0}.out-row .tuner-number{grid-row:span 3;align-self:start}.out-name{font-size:14px;font-weight:600;align-self:center}.out-name small{font-weight:400;color:var(--muted);margin-left:8px}
     .out-addr{display:flex;align-items:center;gap:10px;min-width:0}.out-tag{flex:0 0 38px;font-size:11px;letter-spacing:.06em;color:var(--muted)}.out-addr code{flex:1;min-width:0;text-align:center;font:500 15px Consolas,monospace;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all}
     .out-copy{flex:0 0 auto;min-width:64px;padding:4px 10px;font-size:12px;color:var(--ink);background:transparent;border:1px solid #4a504e;border-radius:6px;cursor:pointer}.out-copy:hover{border-color:var(--amber);color:var(--amber)}
-    #out-more{margin:0;padding:10px 20px;border-top:1px solid var(--line)}#out-more summary{font-size:14px;color:var(--amber)}.out-form{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;align-items:center;margin-top:12px;font-size:13px}.out-form label{color:var(--muted)}.out-form input,.out-form select{min-width:0;padding:6px 10px;font-size:13px;color:var(--ink);background:#101213;border:1px solid var(--line);border-radius:7px}.out-form input:focus,.out-form select:focus{outline:1px solid var(--amber);border-color:var(--amber)}.out-form .quit-btn.solid{grid-column:2;justify-self:start;margin:0;background:#dfb35b;border-color:#dfb35b;color:#171914}
+    #out-more{margin:0;padding:10px 20px;border-top:1px solid var(--line)}#out-more summary{font-size:14px;color:var(--amber)}.out-form{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;align-items:center;margin-top:12px;font-size:13px}.out-form label{color:var(--muted)}.out-form input,.out-form select{min-width:0;padding:6px 10px;font-size:16px;color:var(--ink);background:#101213;border:1px solid var(--line);border-radius:7px}.out-form input:focus,.out-form select:focus{outline:1px solid var(--amber);border-color:var(--amber)}.out-form .quit-btn.solid{grid-column:2;justify-self:start;margin:0;background:#dfb35b;border-color:#dfb35b;color:#171914}
     .out-viewer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.out-viewer label{flex:1 1 auto}.out-viewer input{flex:0 0 170px;min-width:0;padding:5px 10px;font-size:13px;color:var(--ink);background:#101213;border:1px solid var(--line);border-radius:7px}.out-viewer input:focus{outline:1px solid var(--amber);border-color:var(--amber)}.out-viewer input.bad{border-color:#c4584d}
     #out-note{padding:0 20px;font-size:12px;color:#e08a7f}#out-note:empty{display:none}.out-help{padding:12px 20px 18px;font-size:14px;line-height:1.6;color:var(--muted)}.out-help p{margin:0 0 9px}.out-help p:last-child{margin-bottom:0}.out-help b{color:#c9d0cc;font-weight:500}
     .stats-row{grid-template-columns:1.3fr .8fr 1fr 1.6fr;align-items:start}.stats-row .stat,.stats-row .freq-stat{text-align:center;padding:0 12px}.stats-row label{font-size:12px;letter-spacing:.05em}
@@ -86,19 +89,47 @@
     .rec-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 7px;font-size:10px;font-weight:700;letter-spacing:.07em;color:#ef6a62;background:#4a252326;border:1px solid #6e3b36;border-radius:4px}.rec-badge[hidden]{display:none}.rec-badge:before{content:'';width:7px;height:7px;border-radius:50%;background:#ef6a62;animation:rec-blink 1.2s ease-in-out infinite}@keyframes rec-blink{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.rec-badge:before{animation:none}}
     #about-dialog{width:min(800px,calc(100% - 32px));max-height:calc(100dvh - 40px);overflow-y:auto}.about-top{display:flex;align-items:center;gap:18px;padding:22px 26px;border-bottom:1px solid var(--line)}.about-top .brand-mark{width:60px;height:60px;flex:0 0 auto}.about-top strong{display:block;font-size:26px;font-weight:600}.about-top div>span{display:block;margin-top:5px;font-size:15px;color:var(--muted)}.about-top strong .brand-prefix{display:inline;margin:0 6px 0 0;font-size:inherit;color:var(--amber)}
     .about-section{padding:16px 26px;border-bottom:1px solid var(--line)}.about-section:last-child{border-bottom:0}.about-section h3{margin:0 0 10px;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}.about-section ul{margin:0;padding:0;list-style:none}.about-section li{padding:5px 0;font-size:16px;line-height:1.55;color:#c9d0cc}.about-section li b{color:var(--ink);font-weight:500}.about-section p{margin:0;font-size:15px;line-height:1.6;color:#c9d0cc}
-    #settings-dialog{width:min(800px,calc(100% - 32px));max-height:calc(100dvh - 40px);overflow-y:auto}.set-body{padding:24px 30px 10px}.set-label{display:block;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+    #qso-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0}#qso-controls[hidden]{display:none}#qso-controls label{color:var(--muted);font-size:15px}#qso-controls select{margin-left:6px;padding:7px;color:var(--ink);background:#101213;border:1px solid var(--line);border-radius:7px}#qso-controls button.active{border-color:var(--amber);color:var(--amber)}body.qso-mode #receivers{--receiver-columns:2!important}body.qso-mode #receivers>.col.qso-hide{display:none}body.qso-mode #spectrum{height:150px}body.qso-mode .spectrum-actions label,body.qso-mode #scan-status,body.qso-mode #rec-note,body.qso-mode .receiver-section-heading{display:none}body.qso-mode .receiver-card{height:auto}body.qso-mode .receiver-card::before{content:attr(data-qso);display:block;padding:5px 16px;color:var(--channel);font-weight:700;letter-spacing:.08em;background:#101413}body.qso-mode .video-frame{aspect-ratio:16/9}@media(max-width:700px){body.qso-mode #receivers{--receiver-columns:1!important}}
+    /* Double QSO keeps the tuning controls visible and gives the pictures the available height. */
+    body.qso-mode main.container-fluid{padding-top:6px!important;padding-bottom:6px!important}
+    body.qso-mode .navbar{margin-bottom:5px!important;min-height:38px}
+    body.qso-mode .brand-mark{width:32px;height:32px}body.qso-mode .brand-name{font-size:17px}body.qso-mode .brand-subtitle,body.qso-mode .brand-version,body.qso-mode #summary,body.qso-mode #heard-open,body.qso-mode #settings-open,body.qso-mode #about-open,body.qso-mode #out-open,body.qso-mode #chat-open,body.qso-mode #update-bar,body.qso-mode .page-signature{display:none}
+    body.qso-mode .navbar-status{gap:8px}body.qso-mode #spectrum-panel{padding:8px 12px;margin-bottom:6px!important}body.qso-mode #spectrum-panel>.d-flex{display:none!important}
+    body.qso-mode #qso-controls{padding:0;gap:7px;font-size:13px}body.qso-mode #qso-controls select{padding:4px;font-size:13px}body.qso-mode #qso-controls button{padding:4px 10px}body.qso-mode #qso-controls label{font-size:13px}
+    body.qso-mode #spectrum{height:125px;margin-top:6px}body.qso-mode .spectrum-scale{margin-top:3px;font-size:10px}body.qso-mode #spectrumStatus{margin-top:3px!important}
+    body.qso-mode #receiver-panel{padding:6px;margin-bottom:0}body.qso-mode #receivers{--gap:10px}body.qso-mode #receivers>.col{flex-basis:min(calc((100% - var(--gap))/2),max(260px,calc((100dvh - 270px)*16/9)));max-width:min(calc((100% - var(--gap))/2),max(260px,calc((100dvh - 270px)*16/9)))}
+    body.qso-mode .receiver-card::before{display:none}body.qso-mode .card-heading::before{content:attr(data-qso);display:grid;place-items:center;flex:0 0 26px;height:26px;margin-right:8px;border:1px solid var(--channel);border-radius:6px;color:var(--channel);font-size:13px;font-weight:700}body.qso-mode .qso-selected .receiver-card{outline:2px solid var(--channel);outline-offset:-2px}body.qso-mode .card-heading{cursor:pointer;min-height:48px;padding:6px 12px;justify-content:flex-start}body.qso-mode .card-heading .tuner-identity{flex:1;min-width:0}body.qso-mode .card-heading .header-controls{margin-left:auto}body.qso-mode .card-details{padding:7px 12px 9px}body.qso-mode .stats-row .stat:not(.freq-stat) strong{margin-top:3px}
+    @media(max-width:700px){body.qso-mode #receivers>.col{flex-basis:100%;max-width:100%}body.qso-mode #spectrum{height:95px}body.qso-mode #qso-controls .muted{display:none}}
+    #heard-dialog{width:min(1050px,calc(100% - 32px));max-height:calc(100dvh - 40px);overflow:auto}.heard-content{padding:18px 24px;font-size:17px;line-height:1.5}.heard-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.heard-toolbar input{font-size:17px;flex:1;min-width:150px;background:#101213;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px 12px}.heard-table{width:100%;border-collapse:collapse;font-size:17px}.heard-table th,.heard-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left}.heard-table th{color:var(--muted);font-weight:500}.heard-table tbody tr{cursor:pointer}.heard-table tbody tr:hover{background:#ffffff0b}.heard-track{position:relative;min-width:200px;height:18px;background:repeating-linear-gradient(135deg,#2c3331 0 4px,#171c1a 4px 8px);overflow:hidden}.heard-track i{position:absolute;top:0;bottom:0}.heard-track .on{background:#101713}.heard-track .tx{top:3px;bottom:3px;background:var(--mint);min-width:2px}.heard-track .over{background:#ff6e7d}.heard-line{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;gap:10px;margin:7px 0}.heard-line button{font-size:16px;background:none;border:0;color:var(--amber);text-align:left}.heard-hint{color:var(--muted);font-size:16px;margin-top:15px}.heard-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}.heard-key{display:inline-flex;align-items:center;gap:8px}.heard-swatch{display:inline-block;width:28px;height:16px;border-radius:2px;background:repeating-linear-gradient(135deg,#2c3331 0 4px,#171c1a 4px 8px)}.heard-swatch.on{background:#101713;box-shadow:inset 0 0 0 1px #2c3331}.heard-swatch.tx{background:var(--mint);height:12px}.heard-swatch.tx.over{background:#ff6e7d}.heard-profile{display:grid;grid-template-columns:130px 1fr;gap:8px;margin:16px 0}.heard-profile dt{color:var(--muted);font-weight:400}.heard-profile dd{margin:0}
+    #settings-dialog{width:min(800px,calc(100% - 32px));max-height:calc(100dvh - 40px);overflow-y:auto}.set-body{padding:24px 30px 10px}.set-label{display:block;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
     .set-row{display:flex;align-items:center;gap:12px;margin-top:10px}.set-row input{width:200px;padding:11px 14px;text-align:center;font:500 26px Consolas,monospace;color:var(--ink);background:#101213;border:1px solid var(--line);border-radius:8px}.set-row input:focus{outline:1px solid var(--amber);border-color:var(--amber)}.set-row input.bad{border-color:#c4584d}.set-unit{font-size:20px;color:var(--muted)}
     .amber-btn{margin-left:auto;padding:12px 26px;font-size:18px;font-weight:600;color:#171914;background:#dfb35b;border:0;border-radius:8px;cursor:pointer}.amber-btn:hover{background:#edc777}.amber-btn:disabled{opacity:.5;cursor:default}
-    .set-preview{margin:16px 0 0;font-size:19px;line-height:1.5;color:#c9d0cc}.set-preview b{color:var(--ink);font-weight:500}.set-preview.bad{color:#e08a7f}.set-note{min-height:26px;margin-top:8px;font-size:17px;color:var(--mint)}.set-note.bad{color:#e08a7f}.set-help{margin:0;padding:6px 30px 22px;font-size:17px;line-height:1.55;color:var(--muted)}
-    .set-cal{border-top:1px solid var(--line);margin-top:4px;padding-bottom:20px}.set-text{margin:12px 0 0;font-size:17px;line-height:1.55;color:var(--muted)}
+    .set-preview:empty,.set-note:empty{display:none}.set-preview{margin:16px 0 0;font-size:19px;line-height:1.5;color:#c9d0cc}.set-preview b{color:var(--ink);font-weight:500}.set-preview.bad{color:#e08a7f}.set-note{min-height:26px;margin-top:8px;font-size:17px;color:var(--mint)}.set-note.bad{color:#e08a7f}.set-help{margin:0;padding:6px 30px 22px;font-size:19px;line-height:1.55;color:var(--muted)}
+    .set-cal{border-top:1px solid var(--line);margin-top:4px;padding-bottom:20px}.set-text{margin:12px 0 0;font-size:19px;line-height:1.55;color:var(--muted)}
     .ghost-btn{padding:12px 20px;font-size:17px;color:var(--ink);background:transparent;border:1px solid #4a504e;border-radius:8px;cursor:pointer}.ghost-btn:hover{border-color:var(--amber);color:var(--amber)}.ghost-btn:disabled{opacity:.45;cursor:default}.ghost-btn[hidden]{display:none}
-    .cal-rows{margin-top:16px}.cal-row{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:6px 16px;padding:13px 0;border-top:1px solid var(--line);font-size:17px}.cal-row .tuner-number{width:36px;height:36px;font-size:19px;border-radius:8px}.cal-state{color:var(--muted);min-width:0}.cal-state.ok{color:var(--mint)}.cal-state.bad{color:#e08a7f}.cal-state.busy{color:var(--amber)}.cal-value{font:500 21px Consolas,monospace;color:var(--ink);text-align:right;white-space:nowrap}.cal-value small{display:block;font:14px Segoe UI,sans-serif;color:var(--muted)}
+    .cal-rows{margin-top:16px}.cal-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:6px 16px;padding:13px 0;border-top:1px solid var(--line);font-size:19px}.cal-row .tuner-number{width:36px;height:36px;font-size:19px;border-radius:8px}.cal-state{color:var(--muted);min-width:0}.cal-state.ok{color:var(--mint)}.cal-state.bad{color:#e08a7f}.cal-state.busy{color:var(--amber)}.cal-value{font:500 21px Consolas,monospace;color:var(--ink);text-align:right;white-space:nowrap}.cal-value small{display:block;font:16px Segoe UI,sans-serif;color:var(--muted)}
     .update-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;padding:12px 20px;font-size:17px;color:var(--ink);background:#e4b85b1a;border:1px solid #6e5a35;border-radius:10px}.update-bar[hidden]{display:none}.update-bar #update-text{flex:1 1 auto}.update-bar a{color:var(--amber);font-weight:600;text-decoration:none;white-space:nowrap}.update-bar a:hover{text-decoration:underline}.update-bar .ghost-btn{padding:6px 16px;font-size:15px}
+    #settings-dialog .info-header{padding:14px 24px}
+    #settings-dialog .set-body{padding:14px 24px 8px}
+    #settings-dialog .set-label{font-size:15px}
+    #settings-dialog .set-row{margin-top:8px}
+    #settings-dialog .set-row input{padding:7px 12px;font-size:21px}
+    #settings-dialog .amber-btn,#settings-dialog .ghost-btn{padding:8px 16px;font-size:15px}
+    #settings-dialog .set-help{padding:4px 24px 14px;font-size:15px;line-height:1.45}
+    #settings-dialog .set-text{margin-top:8px;font-size:15px;line-height:1.45}
+    #settings-dialog .cal-rows{margin-top:10px}
+    #settings-dialog .cal-row{padding:7px 0;font-size:15px}
+    #settings-dialog .cal-row .tuner-number{width:32px;height:32px;font-size:16px}
+    #settings-dialog .cal-value{font-size:17px}
+    #settings-dialog .cal-value small{font-size:13px}
+    #settings-dialog .set-note{min-height:0;font-size:15px}
     .set-upd{border-top:1px solid var(--line);padding-bottom:22px}.set-upd .autotune-control{font-size:17px}.about-update{display:block;margin-top:8px;color:var(--amber);font-size:15px}.about-update a{color:var(--amber);font-weight:600}
-    .vol{display:flex;align-items:center;gap:5px}.audio-toggle{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:transparent;color:#aab3ad}.audio-toggle:hover{background:#ffffff0b;color:#e3e9e3}.audio-toggle[aria-pressed="true"]{color:var(--mint)}
+    .vol{display:flex;align-items:center;gap:5px}.audio-toggle{width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:transparent;color:#aab3ad}.audio-toggle:hover{background:#ffffff0b;color:#e3e9e3}.audio-toggle[aria-pressed="true"]{color:var(--mint)}
     .vol .volume{appearance:none;-webkit-appearance:none;--v:80%;width:0;height:24px;opacity:0;margin:0;padding:0;background:transparent;box-shadow:none;transition:width .18s,opacity .18s}.vol:hover .volume,.vol:focus-within .volume{width:60px;opacity:1}.vol .volume::-webkit-slider-runnable-track{height:3px;border-radius:4px;background:#47524b}.vol .volume::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:10px;height:10px;margin-top:-3.5px;border:0;border-radius:50%;background:var(--mint);box-shadow:none}.vol .volume::-moz-range-track{height:3px;border-radius:4px;background:#47524b}.vol .volume::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:var(--mint);box-shadow:none}.vol .volume:focus-visible{outline:1px solid var(--mint);outline-offset:3px;border-radius:4px}
     summary{cursor:pointer}.discovery-dialog{position:fixed;inset:0;margin:auto;width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 48px);padding:0;border:1px solid #444a45;border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 24px 90px #0008}.discovery-dialog::backdrop,.picture-dialog::backdrop{background:#080b0de0;backdrop-filter:blur(4px)}
     .discovery-dialog .modal-header{align-items:flex-start;padding:24px 24px 18px;border-color:var(--line);gap:16px}.discovery-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:#e4b85b12;color:var(--amber);flex-shrink:0}.discovery-dialog .modal-body{padding:20px 24px}.discovery-dialog .modal-footer{padding:16px 24px;border-color:var(--line)}.discovery-dialog .modal-footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}#discovery-continue{grid-column:2;grid-row:1;font-size:18px;font-weight:600;letter-spacing:.04em;padding:10px 44px}#discovery-exit{grid-column:3;grid-row:1;justify-self:end;margin-right:0!important}.discovery-device{border:0;background:transparent}.discovery-icon{background:transparent}
+    .discovery-dialog{width:min(620px,calc(100% - 32px));overflow-y:auto}
+    .discovery-dialog #discovery-title{font-size:22px}.discovery-dialog #discovery-description,.discovery-dialog .modal-body>p,.discovery-dialog .device-info,.discovery-dialog .discovery-device small,.discovery-dialog .discovery-device summary{font-size:15px}.discovery-dialog .discovery-device strong{font-size:17px}.discovery-dialog .modal-footer button{font-size:16px}.discovery-dialog .discovery-number{font-size:16px}
     .discovery-device{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:8px;background:#151819}.discovery-device>div{min-width:0;flex:1}.discovery-number{margin-top:2px;display:grid;place-items:center;width:30px;height:30px;border:1px solid #655638;border-radius:7px;background:transparent;color:var(--amber);font-weight:500;flex-shrink:0}.discovery-device small{display:block;color:var(--muted);overflow-wrap:anywhere}.discovery-device strong{overflow-wrap:anywhere}.device-info{display:grid;grid-template-columns:100px minmax(0,1fr);gap:7px 12px;line-height:1.5}.device-info dt{font-weight:400;color:var(--muted)}.device-info dd{margin:0;overflow-wrap:anywhere}
     .picture-dialog{position:fixed;inset:0;margin:auto;padding:0;border:1px solid #444a45;border-radius:12px;background:var(--panel);color:var(--ink);max-width:96vw;max-height:96dvh;box-shadow:0 24px 90px #000a;overflow:hidden}.picture-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px;min-height:74px;background:#1d2022}.picture-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 30px;min-width:0;flex:1}.picture-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;font-weight:600}.picture-controls{display:flex;align-items:center;gap:12px;flex-shrink:0}.picture-rx{display:flex;flex-wrap:wrap;gap:4px 28px;color:var(--muted);font:17px Consolas,monospace;line-height:1.5}.picture-rx>span{white-space:nowrap}.picture-rx strong{color:var(--ink);font-weight:500}.picture-rx .rx-lock{color:var(--mint)}.picture-stage{position:relative;background:#000;cursor:zoom-out}.picture-stage video{display:block;width:100%;height:100%;object-fit:contain}
     #picture-eye{flex-shrink:0}#picture-eye>div{min-height:40px!important;gap:0!important}#picture-eye canvas{width:40px!important;height:40px!important}#picture-eye span{display:none!important}
@@ -108,6 +139,15 @@
     @media(max-width:560px){.stats-row{grid-template-columns:1fr 1fr;row-gap:12px}.stats-row .stat{padding:0 10px}.stats-row .stat:nth-child(odd){padding-left:0}.stats-row .stat:nth-child(2){border-right:0}}
     @media(max-width:420px){.device-info{grid-template-columns:1fr;gap:2px}.device-info dd{margin-bottom:6px}.frequency-eye{grid-template-columns:minmax(0,1fr) 122px;gap:4px}.freq-shown{font-size:22px}.frequency-eye .eye>div{gap:3px!important}.card-heading{padding:12px}.card-details{padding:10px 12px 14px}.tuner-identity{gap:9px}.stats-row .stat{padding:0 6px}.stats-row label{font-size:10px}.mode-stat strong{font-size:12px}.brand-subtitle{font-size:10px}}
     .spectrum-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.autotune-control{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;white-space:nowrap}.autotune-control input{appearance:none;width:32px;height:18px;border:1px solid #57605a;border-radius:20px;background:#252b27;position:relative;cursor:pointer}.autotune-control input:before{content:'';position:absolute;width:12px;height:12px;top:2px;left:3px;border-radius:50%;background:#a6adaf;transition:transform .15s}.autotune-control input:checked{border-color:var(--amber);background:#544322}.autotune-control input:checked:before{transform:translateX(12px);background:var(--amber)}.autotune-control input:focus-visible{outline:2px solid var(--amber);outline-offset:3px}#scan-status{font-size:11px}
+    body.obs-view .navbar, body.obs-view #update-bar, body.obs-view .page-signature,
+    body.obs-view .spectrum-actions, body.obs-view .receiver-section-heading,
+    body.obs-view #spectrumStatus, body.obs-view .card-heading button,
+    body.obs-view .card-heading input, body.obs-view #startup-toast { display:none!important; }
+    body.obs-view main.container-fluid { padding:8px!important; }
+    body.obs-view #spectrum-panel { padding:10px 14px; margin-bottom:8px!important; }
+    body.obs-view #receiver-panel { padding:8px; margin-bottom:0; }
+    body.obs-view #spectrum { height:150px; }
+    body.obs-view .video-frame, body.obs-view #spectrum { cursor:default; pointer-events:none; }
   </style>
 </head>
 <body>
@@ -116,6 +156,8 @@
       <div class="navbar-brand"><svg class="brand-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#e4b85b0c" stroke="#6e5a35"/><path d="M8 32h5l5-16 6 20 6-20 5 16h5" stroke="#e4b85b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 39h32" stroke="#6e5a35"/><circle cx="18" cy="10" r="1.5" fill="#e4b85b"/><circle cx="30" cy="10" r="1.5" fill="#e4b85b"/></svg><div class="brand-wordmark"><div class="brand-name"><span class="brand-prefix">HB9</span>MultiTiouner<button type="button" id="header-version" class="brand-version" hidden aria-haspopup="dialog">About</button></div><div class="brand-subtitle">QO-100 · DATV receiver</div></div></div>
       <div class="navbar-status">
         <span id="summary" class="muted small">Connecting to local receiver…</span>
+        <button id="qso-toggle" class="chat-btn" type="button">Double QSO</button>
+        <button id="heard-open" class="chat-btn" type="button" aria-haspopup="dialog">Stations heard</button>
         <button id="settings-open" class="chat-btn" type="button" aria-haspopup="dialog" title="Settings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Settings</span></button>
         <button id="about-open" class="chat-btn" type="button" aria-haspopup="dialog" title="Help and about"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17.2v.01"/></svg><span>Help</span></button>
         <button id="out-open" class="chat-btn" type="button" aria-haspopup="dialog" title="Send the tuner video to VLC, OBS or other PCs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2"/><path d="M8.5 15.5a5 5 0 0 1 0-7"/><circle cx="12" cy="12" r="1.2"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/></svg><span>Stream out</span></button>
@@ -132,6 +174,7 @@
         </div>
         <div class="spectrum-actions"><span id="scan-status" class="muted small"></span><label class="autotune-control"><input id="autotune" type="checkbox" role="switch"><span>AutoTune</span></label><span id="rec-note" class="rec-note" hidden></span><label class="autotune-control rec-control" title="Record every transmission (the beacon excepted) into the Recordings folder, one folder per callsign"><input id="record" type="checkbox" role="switch"><span>Record</span><span id="rec-count" class="rec-count" hidden></span></label><label class="autotune-control" title="Show the QO-100 band plan (wide, narrow and very narrow channels) as faint bars under the spectrum"><input id="bandplan" type="checkbox" role="switch"><span>Band plan</span></label><button id="start" class="btn btn-success" type="button">Start receiving</button></div>
       </div>
+      <div id="qso-controls" hidden><span>Choose a side:</span><button id="qso-a" class="chat-btn active" type="button">CH 1</button><label>Tuner<select id="qso-tuner-a"></select></label><button id="qso-b" class="chat-btn" type="button">CH 2</button><label>Tuner<select id="qso-tuner-b"></select></label><span class="muted small">Choose CH 1 or CH 2, then click a signal or drag its marker.</span></div>
       <canvas id="spectrum" aria-label="BATC QO-100 spectrum"></canvas>
       <div id="spectrumStatus" class="muted small mt-2" aria-live="polite"></div>
       <div class="spectrum-scale"><span>10490.500 MHz</span><span class="spectrum-centre">CENTER <strong>10495.000 MHz</strong></span><span>SPAN <strong>9.000 MHz</strong> · 10499.500 MHz</span></div>
@@ -148,11 +191,12 @@
     <div class="picture-header"><div class="picture-heading"><div id="picture-title" class="picture-title"></div><div id="picture-rx" class="picture-rx"></div><div id="picture-eye" aria-label="Signal quality"></div></div><div class="picture-controls"><span id="picture-volume"></span><button id="picture-close" type="button" class="btn-close" aria-label="Close enlarged video" autofocus></button></div></div>
     <div id="picture-stage" class="picture-stage"></div>
   </dialog>
-  <aside id="chat-panel" aria-label="BATC wideband chat"><div id="chat-head"><strong>BATC wideband chat</strong><span id="chat-status">connecting…</span><button type="button" id="chat-who" hidden title="Who is in the chat">0 in chat ▾</button><button type="button" id="chat-close" aria-label="Close the chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="chat-who-list"></div><div id="chat-id"><input id="chat-call" maxlength="20" placeholder="Your callsign" aria-label="Your callsign" autocomplete="off" spellcheck="false"><input id="chat-name" maxlength="30" placeholder="Your first name" aria-label="Your first name" autocomplete="off"><span id="chat-as"></span></div><div id="chat-messages" aria-live="polite"></div><div id="chat-note"></div><form id="chat-form"><input id="chat-input" maxlength="500" autocomplete="off" aria-label="Message"><button type="submit" id="chat-send">Send</button></form></aside>
+  <aside id="chat-panel" aria-label="BATC wideband chat"><div id="chat-head"><strong>BATC wideband chat</strong><span id="chat-status">connecting…</span><button type="button" id="chat-who" hidden title="Who is in the chat">0 in chat ▾</button><button type="button" id="chat-close" aria-label="Close the chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="chat-who-list"></div><div id="chat-id"><input id="chat-call" maxlength="20" placeholder="Your callsign" aria-label="Your callsign" autocomplete="off" spellcheck="false"><input id="chat-name" maxlength="30" placeholder="Your first name" aria-label="Your first name" autocomplete="off"><span id="chat-as"></span></div><div id="chat-search-row"><input id="chat-search" type="search" placeholder="Search callsigns, names or messages" aria-label="Search callsigns, names or messages" autocomplete="off"><span id="chat-search-count" aria-live="polite"></span></div><div id="chat-filter" hidden><span id="chat-filter-text"></span><button id="chat-all" type="button">Show all</button></div><div id="chat-messages" aria-live="polite"></div><div id="chat-note"></div><form id="chat-form"><input id="chat-input" maxlength="500" autocomplete="off" aria-label="Message"><button type="submit" id="chat-send">Send</button></form></aside>
   <div id="stopped-screen" hidden><strong>HB9 MultiTiouner has stopped</strong><span>All receivers are released. You can close this tab.</span></div>
   <dialog id="quit-dialog" class="info-dialog" aria-labelledby="quit-title" style="--channel:#c4584d"><div class="info-header"><div class="heading-name"><strong id="quit-title">Quit HB9 MultiTiouner?</strong><span class="section-kicker">Stops everything</span></div></div><p class="quit-text">This stops all receivers and the video. You can close this browser tab afterwards.</p><div class="quit-actions"><button id="quit-cancel" type="button" class="chat-btn" autofocus>Cancel</button><button id="quit-ok" type="button" class="quit-btn solid" style="margin:0">Quit</button></div></dialog>
   <div id="startup-toast" role="status" aria-live="polite" title="Click to dismiss"><div class="st-head"><span class="st-spin"></span><strong id="st-title">Starting receivers…</strong><button id="st-close" type="button" class="info-close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="st-rows"></div></div>
   <dialog id="out-dialog" class="info-dialog" aria-labelledby="out-title"><div class="info-header"><div class="heading-name"><strong id="out-title">Stream out</strong><span class="section-kicker">Multicast UDP · home network</span></div><button id="out-close" type="button" class="info-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="out-help"><p><b>OBS Browser Source:</b> use one of these addresses on your local network:</p><p id="out-web-urls"></p><p>Anyone who can open this page can control the receivers.</p></div>
     <div class="out-top"><label class="autotune-control"><input id="out-enabled" type="checkbox" role="switch"><span>Send the tuner video to the network</span></label><span id="out-status">Off</span></div>
     <div id="out-rows"></div><div class="out-viewer"><label for="out-viewer">OBS on another computer? Its address (optional)</label><input id="out-viewer" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 192.168.0.152"></div><div id="out-note"></div>
     <details id="out-more"><summary>Advanced</summary><div class="out-form"><label for="out-group">Multicast address</label><input id="out-group" autocomplete="off" spellcheck="false"><label for="out-port">First port</label><input id="out-port" type="number" min="1024" max="65000"><label for="out-card">Network card</label><select id="out-card"></select><button id="out-apply" type="button" class="quit-btn solid">Apply</button></div></details>
@@ -163,13 +207,13 @@
     <table class="ts-table"><thead><tr><th>PID</th><th>Content</th><th class="num">kbit/s</th><th>Share</th><th class="num">Errors</th></tr></thead><tbody id="ts-rows"></tbody></table>
     <p class="ts-note">Live view of the received MPEG transport stream, updated every second. Continuity errors mean lost or damaged packets; the counters start again when the tuner retunes. Padding is empty "null" packets that fill the fixed rate.</p></dialog>
   <dialog id="about-dialog" class="info-dialog" aria-labelledby="about-title"><div class="info-header"><div class="tuner-identity"><div class="heading-name"><strong id="about-title">About</strong><span id="about-version" class="section-kicker"></span></div></div><button id="about-close" type="button" class="info-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="about-top"><div id="about-mark"></div><div><strong><span class="brand-prefix">HB9</span> MultiTiouner</strong><span>Several MiniTiouners at once, in your browser. By HB9IIU.</span><span>Free software · GNU General Public License v3.0 · MiniTiouner and PicoTuner (experimental)</span><span id="about-update" class="about-update" hidden></span></div></div>
+    <div class="about-top"><div id="about-mark"></div><div><strong><span class="brand-prefix">HB9</span> MultiTiouner</strong><span>Several MiniTiouners and PicoTuners at once, in your browser. By HB9IIU.</span><span>Free software · GNU General Public License v3.0 · PicoTuner and dual-channel MiniTiouner support are experimental</span><span id="about-update" class="about-update" hidden></span></div></div>
     <div class="about-section"><h3>How to use</h3><ul>
-      <li><b>Start receiving</b> connects the tuners. The beacon goes on tuner 1 whenever a tuner is spare.</li>
+      <li><b>Start receiving</b> connects the tuners. When a tuner is spare, it can receive the beacon.</li>
       <li><b>Click a signal</b> in the spectrum, or drag a numbered marker, to tune a tuner.</li>
-      <li><b>AutoTune</b> gives detected stations to free tuners by itself.</li>
+      <li><b>AutoTune</b> assigns detected stations to available tuners. Drag the amber spectrum handle to set the detection level. When recording is off, reception can move to a lower-numbered free tuner.</li>
       <li><b>Stream out</b> sends each tuner's video to VLC, OBS or another PC on your network.</li>
-      <li><b>Record</b> saves every transmission except the beacon into the Recordings folder, one folder per callsign.</li>
+      <li><b>Record</b> saves locked transmissions except the beacon in the Recordings folder, one folder per callsign. Recordings shorter than 10 seconds are removed.</li>
       <li>The <b>i</b> and <b>list</b> buttons on each card show the signal and the transport stream details.</li>
     </ul></div>
     <div class="about-section"><h3>Credits</h3><ul>
@@ -178,15 +222,16 @@
       <li><b>Video:</b> FFmpeg and MediaMTX.</li>
     </ul></div>
     <div class="about-section"><p>This program is free software: you can use, copy and change it under the terms of the GNU General Public License, version 3. The licence text is in the file LICENSE next to the program.</p></div></dialog>
-  <dialog id="settings-dialog" class="info-dialog" aria-labelledby="settings-title"><div class="info-header"><div class="tuner-identity"><div class="heading-name"><strong id="settings-title">Settings</strong><span class="section-kicker">LNB and calibration</span></div></div><button id="settings-close" type="button" class="info-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <dialog id="heard-dialog" class="info-dialog" aria-labelledby="heard-title"><div class="info-header"><div class="heading-name"><strong id="heard-title">Stations heard</strong><span class="section-kicker">Reception history</span></div><button id="heard-close" class="info-close" type="button" aria-label="Close">×</button></div><div class="heard-content"><div class="heard-toolbar"><button id="heard-list-mode" class="ghost-btn" type="button">List</button><button id="heard-time-mode" class="ghost-btn" type="button">Timeline</button><input id="heard-search" type="search" placeholder="Find a callsign" aria-label="Find a callsign"></div><div id="heard-content"></div><p class="heard-hint">Only stations received while this app was running. The beacon is excluded. Strength is relative to the BATC beacon; times are UTC. Stations appear after 20 seconds.</p></div></dialog>
+  <dialog id="settings-dialog" class="info-dialog" aria-labelledby="settings-title"><div class="info-header"><div class="tuner-identity"><div class="heading-name"><strong id="settings-title">LNB and frequency offset</strong></div></div><button id="settings-close" type="button" class="info-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="set-body"><label class="set-label" for="lnb-input">LNB oscillator frequency</label>
       <div class="set-row"><input id="lnb-input" type="number" step="0.001" inputmode="decimal" list="lnb-common" autocomplete="off"><span class="set-unit">MHz</span><button id="lnb-apply" type="button" class="amber-btn">Apply</button></div>
       <datalist id="lnb-common"><option value="9750"></option><option value="10000"></option></datalist>
       <p id="lnb-preview" class="set-preview"></p><div id="lnb-note" class="set-note" role="status"></div></div>
     <p class="set-help">Enter the value printed on your LNB; many QO-100 LNBs use 9750 MHz. It is applied at once to all tuners and remembered for the next start.</p>
-    <div class="set-body set-cal"><span class="set-label">Frequency calibration</span>
-      <p class="set-text">Every tuner and LNB has a small frequency error. This measures it on the beacon (10491.500 MHz) and corrects it, separately for each tuner. It takes about a minute. The tuners are used for it, and go back to what they were doing afterwards.</p>
-      <div class="set-row"><button id="cal-start" type="button" class="amber-btn" style="margin-left:0">Calibrate with the beacon</button><button id="cal-cancel" type="button" class="ghost-btn" hidden>Cancel</button><button id="cal-reset" type="button" class="ghost-btn" style="margin-left:auto">Reset corrections</button></div>
+    <div class="set-body set-cal"><span class="set-label">Frequency offset</span>
+      <p class="set-text">Measure each tuner’s frequency offset using the beacon (10491.500 MHz). The app applies a correction to compensate for the offset. Measurement takes about a minute; the tuners return to their previous channels afterwards.</p>
+      <div class="set-row"><button id="cal-start" type="button" class="amber-btn" style="margin-left:0">Measure offset using the beacon</button><button id="cal-cancel" type="button" class="ghost-btn" hidden>Cancel</button><button id="cal-reset" type="button" class="ghost-btn" style="margin-left:auto">Reset corrections</button></div>
       <div id="cal-rows" class="cal-rows"></div><div id="cal-note" class="set-note" role="status"></div></div>
     <div class="set-body set-upd"><label class="autotune-control"><input id="upd-check" type="checkbox" role="switch"><span>Check GitHub once a day for a new version</span></label><p class="set-text">Only the list of versions of this program is asked for. Nothing about you or your radio is sent.</p></div></dialog>
   <dialog id="rxinfo" class="info-dialog" aria-labelledby="rxinfo-title">
@@ -200,7 +245,7 @@
         <div class="flex-grow-1"><h2 id="discovery-title" class="h5 mb-1">Tuners detected</h2><p id="discovery-description" class="muted small mb-0"></p></div>
         <button id="discovery-close" type="button" class="btn-close" aria-label="Close"></button>
       </div>
-      <div class="modal-body"><div id="discovery-devices" class="d-grid gap-2"></div><p class="muted small mt-3 mb-0">USB interfaces detected. Start receiving to initialize the tuners and begin reception.</p><p id="discovery-error" class="text-danger small mt-2 mb-0" role="alert"></p></div>
+      <div class="modal-body"><div id="discovery-devices" class="d-grid gap-2"></div><p class="muted small mt-3 mb-0">Tuners detected. Start receiving to initialize them and begin reception.</p><p id="discovery-error" class="text-danger small mt-2 mb-0" role="alert"></p></div>
       <div class="modal-footer gap-2"><button id="discovery-exit" type="button" class="btn btn-outline-danger me-auto">Quit</button><button id="discovery-continue" type="button" class="btn btn-success px-4" autofocus>Start receiving</button></div>
     </div>
   </dialog>
@@ -209,11 +254,61 @@
   <script src="/startup-scan.js"></script>
   <script>
     (() => {
+      const obsView = new URLSearchParams(location.search).get('obs') === '1';
+      document.body.classList.toggle('obs-view', obsView);
       const colors = ['#83d6b2','#6fb1ff','#f4b75b','#dc7fef','#ff6e7d','#60d2dc'];
+      const pageClient = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      let pageTimer;
+      function pageRequest(action, keepalive = false) {
+        return fetch('/api/page/' + action + '?client=' + pageClient, {method:'POST', keepalive}).catch(() => {});
+      }
+      function claimPage() {
+        pageRequest('claim');
+        pageTimer = setInterval(() => pageRequest('heartbeat'), 1000);
+      }
+      window.addEventListener('pagehide', () => { clearInterval(pageTimer); pageRequest('release', true); });
+      window.addEventListener('pageshow', event => { if (event.persisted) claimPage(); });
+      claimPage();
       const cards = document.getElementById('receivers');
       const cardElements = new Map();
+      const codecNames = {vvc:'H.266',hevc:'H.265',h264:'H.264',av1:'AV1',mpeg2video:'MPEG-2'};
+      const codecName = codec => codecNames[codec] || codec || '—';
       const statusText = {Disconnected:'Disconnected',Waiting:'Connected · waiting for signal',Tuning:'Searching for signal',Locked:'Signal locked'};
       let state = {receivers:[]}, handles = [], dragging = null, pointerStart = null, spectrum = [], socket;
+      let qsoMode=false,qsoSelected='a',qsoTuners={a:null,b:null},qsoTimer=null;
+      const qsoControls=document.getElementById('qso-controls'),qsoToggle=document.getElementById('qso-toggle');
+      async function qsoReserve(numbers){return api('/api/qso-reservation',{client:pageClient,tuners:numbers});}
+      function qsoDisplay(){
+        document.body.classList.toggle('qso-mode',qsoMode);qsoControls.hidden=!qsoMode;qsoToggle.textContent=qsoMode?'Back to main':'Double QSO';
+        for(const [number,card] of cardElements){card.column.classList.toggle('qso-hide',qsoMode&&!Object.values(qsoTuners).includes(number));card.column.querySelector('.card-heading').dataset.qso=number===qsoTuners.a?'1':number===qsoTuners.b?'2':'';card.column.classList.toggle('qso-selected',qsoMode&&number===qsoTuners[qsoSelected]);card.column.style.order=qsoMode?(number===qsoTuners.a?'0':'1'):'';}
+        for(const side of ['a','b']){
+          const select=document.getElementById('qso-tuner-'+side),old=qsoTuners[side];
+          const optionsKey=JSON.stringify(state.receivers.map(r=>[r.number,r.name]));
+          if(select.dataset.optionsKey!==optionsKey){select.replaceChildren(...state.receivers.map(r=>{const o=document.createElement('option');o.value=r.number;o.textContent='Tuner '+r.number+' · '+r.name;return o;}));select.dataset.optionsKey=optionsKey;}
+          if(old!=null&&select.value!==String(old))select.value=old;
+          document.getElementById('qso-'+side).classList.toggle('active',qsoSelected===side);
+        }
+        if(typeof draw==='function')draw();
+      }
+      qsoToggle.onclick=async()=>{
+        try{
+          if(qsoMode){await qsoReserve([]);qsoMode=false;clearInterval(qsoTimer);qsoTimer=null;qsoDisplay();await refresh();return;}
+          if(!state.started)throw new Error('Start receiving first.');
+          const available=state.receivers.filter(r=>r.connected);if(available.length<2)throw new Error('Two connected tuners are needed.');
+          document.getElementById('spectrumStatus').textContent='';
+          qsoTuners={a:available[0].number,b:available[1].number};await qsoReserve(Object.values(qsoTuners));qsoMode=true;for(const [number,card] of cardElements)if(number!==qsoTuners.a){card.video.muted=true;updateAudioControl(card);}qsoDisplay();await refresh();
+          qsoTimer=setInterval(()=>qsoReserve(Object.values(qsoTuners)).catch(showError),4000);
+        }catch(error){showError(error);}
+      };
+      for(const side of ['a','b']){
+        document.getElementById('qso-'+side).onclick=()=>{qsoSelected=side;qsoDisplay();};
+        document.getElementById('qso-tuner-'+side).onchange=async event=>{
+          const number=Number(event.target.value),other=side==='a'?'b':'a';
+          if(number===qsoTuners[other]){event.target.value=qsoTuners[side];showError(new Error('Choose two different tuners.'));return;}
+          const next={...qsoTuners,[side]:number};try{await qsoReserve(Object.values(next));qsoTuners=next;qsoDisplay();await refresh();}catch(error){event.target.value=qsoTuners[side];showError(error);}
+        };
+      }
+      window.addEventListener('pagehide',()=>{if(qsoMode)fetch('/api/qso-reservation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client:pageClient,tuners:[]}),keepalive:true}).catch(()=>{});});
 
       async function api(path, body) {
         const response = await fetch(path, {
@@ -244,7 +339,7 @@
           ['Mode',locked&&receiver.mode?receiver.mode:'—'],
           ['MER',locked && receiver.mer!=null?receiver.mer.toFixed(1)+' dB':'—'],
           ['Input power',card?.signalLost||receiver.inputPower==null?'—':receiver.inputPower+' dB'],
-          ['Tuner',`${receiver.name||''} · USB ${receiver.serial||'—'}`]];
+          ['Tuner',receiver.deviceChannel ? `${receiver.name} · CH ${receiver.deviceChannel}` : `${receiver.name || 'MiniTiouner'} · USB ${receiver.serial || '—'}`]];
         infoDialog.style.setProperty('--channel',card?.column.firstElementChild.style.getPropertyValue('--channel')||'var(--amber)');
         document.getElementById('rxinfo-num').textContent=receiver.number;
         document.getElementById('rxinfo-title').textContent=card?.stationName||(receiver.parked?'Parked':'Tuner '+receiver.number);
@@ -262,11 +357,13 @@
         document.getElementById('picture-title').textContent=`Tuner ${receiver.number} · ${enlarged.card.station.textContent}`;
         const value=(label,text,extra='')=>`<span class="${extra}">${label} <strong>${escapeHtml(text)}</strong></span>`;
         document.getElementById('picture-rx').innerHTML=[
+          value('Device',receiver.deviceType+(receiver.deviceChannel?' · CH '+receiver.deviceChannel:'')),
           value('RX',(receiver.frequencyMhz ?? receiver.initialFrequencyMhz).toFixed(3)+' MHz'),
           value('SR',locked && receiver.actualSymbolRateKsps!=null?Math.round(receiver.actualSymbolRateKsps)+' kS/s':'—'),
           value('Input',!enlarged.card.signalLost&&receiver.inputPower!=null?receiver.inputPower+' dB':'—'),
           value('MER',locked && receiver.mer!=null?receiver.mer.toFixed(1)+' dB':'—'),
-          value('Mode',locked && receiver.mode?receiver.mode:'—')
+          value('Mode',locked && receiver.mode?receiver.mode:'—'),
+          value('Codec',locked?codecName(receiver.video?.codec):'—')
         ].join('');
         pictureEye.update({...receiver,enabled:state.started,locked},state.started);
         sizePicture();
@@ -307,7 +404,7 @@
       window.addEventListener('resize',sizePicture);
 
       function speakerIcon(muted){
-        return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4Z"/>${muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'}</svg>`;
+        return `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4Z"/>${muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'}</svg>`;
       }
 
       function makeCard(receiver) {
@@ -318,9 +415,12 @@
           <header class="card-heading" style="border-top:3px solid ${color}"><div class="tuner-identity"><span class="tuner-number" aria-label="Tuner ${receiver.number}" title="${escapeHtml(receiver.name)} · USB ${escapeHtml(receiver.serial)}">${receiver.number}</span><div class="heading-name"><strong class="station">Searching…</strong><span class="provider muted small"></span></div><button class="ts-btn skip-btn" type="button" hidden aria-label="Skip this transmission" title="Skip: free this tuner and let AutoTune ignore this transmission until it goes off air"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l9 7-9 7z"/><path d="M18 5v14"/></svg></button><button class="ts-btn" type="button" aria-label="Transport stream info" title="Transport stream info"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/><path d="M19 12v.01"/><path d="M21 18v.01"/></svg></button></div><div class="header-controls"><div class="ctl-stack"><div class="ctl-row"><div class="vol"><input class="volume form-range" type="range" min="0" max="100" value="80" aria-label="Volume"><button class="audio-toggle" type="button" aria-label="Enable audio" aria-pressed="false">${speakerIcon(true)}</button></div><span class="rec-badge" hidden>REC</span><span class="badge badge-state"></span></div><div class="vu" title="Audio level (also shown while the speaker is off). If it stays still, click once anywhere on the page.">${'<i></i>'.repeat(16)}</div></div><div class="eye header-eye"></div></div></header>
           <div class="video-frame"><video autoplay muted playsinline></video><div class="video-message">Waiting for a locked signal…</div></div>
           <div class="card-details">
-            <div class="stats-row"><div class="stat freq-stat"><label>Frequency · MHz<button class="info-btn" type="button" aria-label="More signal info" title="More signal info"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></button></label><div class="freq-shown"></div></div><div class="stat"><label>SR · kS/s</label><strong class="actual-sr">—</strong></div><div class="stat"><label>Input power · dB</label><strong class="power" title="AGC-derived input power estimate">—</strong></div><div class="stat mode-stat"><label>Mode</label><strong class="mode">—</strong></div></div>
+            <div class="stats-row"><div class="stat freq-stat"><label>Frequency · MHz<button class="info-btn" type="button" aria-label="More signal info" title="More signal info"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></button></label><div class="freq-shown"></div></div><div class="stat"><label>SR · kS/s</label><strong class="actual-sr">—</strong></div><div class="stat"><label>Video codec</label><strong class="codec">—</strong></div><div class="stat mode-stat"><label>Mode</label><strong class="mode">—</strong></div></div>
           </div>
         </article>`;
+        column.addEventListener('pointerenter',()=>setSpectrumLink(receiver.number));
+        column.addEventListener('pointerleave',()=>setSpectrumLink(null));
+        column.querySelector('.card-heading').addEventListener('click',event=>{if(!qsoMode||event.target.closest('button,input'))return;const side=receiver.number===qsoTuners.a?'a':receiver.number===qsoTuners.b?'b':null;if(side){qsoSelected=side;qsoDisplay();}});
         column.querySelector('.info-btn').addEventListener('click',event=>{event.stopPropagation();openInfo(receiver.number);});
         column.querySelector('.ts-btn:not(.skip-btn)').addEventListener('click',event=>{event.stopPropagation();openTs(receiver.number);});
         column.querySelector('.skip-btn').addEventListener('click',async event=>{event.stopPropagation();try{await api('/api/skip',{number:receiver.number});}catch(error){showError(error);}await refresh();});
@@ -365,10 +465,12 @@
         card.video.volume=.8;
         volume.addEventListener('input',()=>{
           card.video.volume=Number(volume.value)/100;
+          if(qsoMode && card.video.volume>0)for(const other of cardElements.values())if(other!==card){other.video.muted=true;updateAudioControl(other);}
           card.video.muted=Number(volume.value)===0;
           updateAudioControl(card);
         });
         card.audioToggle.addEventListener('click',()=>{
+          if(qsoMode && card.video.muted)for(const other of cardElements.values())if(other!==card){other.video.muted=true;updateAudioControl(other);}
           card.video.muted=!card.video.muted;
           updateAudioControl(card);
         });
@@ -404,7 +506,7 @@
         finally {button.disabled=false;button.textContent='Start receiving';}
       });
       document.getElementById('discovery-exit').addEventListener('click',()=>document.getElementById('quit').click());
-      // Start by itself after 3 seconds; any click or key press in the popup cancels the countdown.
+      // Start by itself after 10 seconds; any click or key press in the popup cancels the countdown.
       let countdownTimer=null;
       function stopCountdown(){
         if(countdownTimer===null)return;
@@ -413,7 +515,7 @@
         if(!button.disabled)button.textContent='Start receiving';
       }
       function startCountdown(){
-        let left=3;
+        let left=10;
         const button=document.getElementById('discovery-continue');
         button.textContent=`Start receiving · ${left}`;
         countdownTimer=setInterval(()=>{
@@ -426,7 +528,7 @@
       for(const type of ['pointerdown','keydown'])discovery.addEventListener(type,event=>{if(event.target.id!=='discovery-continue'||type==='keydown')stopCountdown();});
       discovery.addEventListener('close',stopCountdown);
       function showDiscovery() {
-        if(discoveryChecked || !state.sessionId)return;
+        if(obsView || discoveryChecked || !state.sessionId)return;
         discoveryChecked=true;
         const key='discovery:'+state.sessionId;
         try { if(sessionStorage.getItem(key))return; } catch {}
@@ -436,7 +538,9 @@
         document.getElementById('discovery-devices').replaceChildren(...state.receivers.map(receiver=>{
           const row=document.createElement('div');
           row.className='discovery-device';
-          row.innerHTML=`<span class="discovery-number">${receiver.number}</span><div><strong>${escapeHtml(receiver.name)}</strong><small>USB serial · ${escapeHtml(receiver.serial)}</small><details class="mt-2"><summary class="small" style="color:var(--amber)">More…</summary><dl class="device-info small mt-2 mb-0"><dt>FTDI chip</dt><dd>FT2232H</dd><dt>USB description</dt><dd>${escapeHtml(receiver.usbDescription || 'Unavailable')}</dd><dt>D2XX driver</dt><dd>${escapeHtml(receiver.driverVersion || 'Unavailable')}</dd><dt>Interfaces</dt><dd>Control A + transport B detected</dd><dt>Status</dt><dd>Detected; not initialized yet</dd></dl></details></div>`;
+          const network=!!receiver.networkAddress, pico=receiver.deviceType==='PicoTuner';
+          const details=network?`<dt>Connection</dt><dd>Ethernet</dd><dt>IP address</dt><dd>${escapeHtml(receiver.networkAddress)}</dd><dt>Base port</dt><dd>${receiver.networkBasePort}</dd><dt>Board</dt><dd>${escapeHtml(receiver.usbDescription || 'PicoTuner')}</dd>`:pico?`<dt>Connection</dt><dd>USB</dd><dt>Interfaces</dt><dd>PicoTuner control and transport</dd>`:`<dt>FTDI chip</dt><dd>FT2232H</dd><dt>USB description</dt><dd>${escapeHtml(receiver.usbDescription || 'Unavailable')}</dd><dt>D2XX driver</dt><dd>${escapeHtml(receiver.driverVersion || 'Unavailable')}</dd><dt>Interfaces</dt><dd>Control A + transport B detected</dd>`;
+          row.innerHTML=`<span class="discovery-number">${receiver.number}</span><div><strong>${escapeHtml(receiver.name)}${receiver.dualExperimental?' · experimental':''}</strong><small>${network?'Ethernet · '+escapeHtml(receiver.networkAddress):pico?'USB': 'USB serial · '+escapeHtml(receiver.serial)}</small><details class="mt-2"><summary class="small" style="color:var(--amber)">More…</summary><dl class="device-info small mt-2 mb-0">${details}<dt>Status</dt><dd>Detected; not initialized yet</dd></dl></details></div>`;
           return row;
         }));
         document.getElementById('discovery-continue').disabled=count===0;
@@ -570,7 +674,7 @@
           card.column.querySelector('.provider').textContent=card.providerName;
           const frequency=receiver.frequencyMhz ?? receiver.initialFrequencyMhz;
           card.column.querySelector('.freq-shown').textContent=receiver.parked?'—':frequency.toFixed(3);
-          card.column.querySelector('.power').textContent=card.signalLost?'—':receiver.inputPower ?? '—';
+          card.column.querySelector('.codec').textContent=receiver.state==='Locked'?codecName(receiver.video?.codec):'—';
           card.column.querySelector('.mode').textContent=locked?receiver.mode || '—':'—';
           card.column.querySelector('.actual-sr').textContent=receiver.parked?'—':locked && receiver.actualSymbolRateKsps!=null?Math.round(receiver.actualSymbolRateKsps):(receiver.symbolRateKsps ?? receiver.initialSymbolRateKsps ?? '—');
           card.eye.update({...receiver,enabled:state.started,locked},state.started);
@@ -581,10 +685,11 @@
             connectVideo(receiver.number);
         });
         updateStartupToast();
+        if(qsoMode)qsoDisplay();
         if(dragging===null) {
           const parked=state.receivers.filter(item=>item.parked);
           const parkStep=Math.min(.2,1.0/Math.max(1,parked.length));
-          handles = state.started?state.receivers.filter(item=>item.connected).map(item=>({
+          handles = state.started?state.receivers.filter(item=>(item.connected || (item.parked && item.networkAddress)) && (!qsoMode || Object.values(qsoTuners).includes(item.number))).map(item=>({
             number:item.number,
             parked:item.parked,
             frequencyMhz:item.parked?10491.5+parkStep*(parked.findIndex(p=>p.number===item.number)+1):item.frequencyMhz,
@@ -614,6 +719,7 @@
       }
       startupToast.addEventListener('click',closeStartupToast);
       function updateStartupToast(){
+        if(obsView)return;
         // a new start (the app was restarted or reception started again while this tab stayed open) shows the toast again
         const startedNow=!!state.started;
         if(startedNow&&(!toastWasStarted||state.sessionId!==toastSession)){
@@ -664,8 +770,7 @@
         if(!card.lockSince)card.lockSince=now;
         if(card.seenFrames&&now-card.lastFrameAt<5000){card.videoMessage.textContent='';return;}
         const diagnostic=receiver.video||{};
-        const names={vvc:'VVC (H.266)',hevc:'HEVC (H.265)',h264:'H.264 (AVC)',av1:'AV1',mpeg2video:'MPEG-2'};
-        const codec=names[diagnostic.codec]||diagnostic.codec;
+        const codec=diagnostic.codec?codecName(diagnostic.codec):null;
         if(diagnostic.problem==='unsupported')
           card.videoMessage.textContent=codec?`Video codec ${codec} is not supported`:'Video codec is not supported';
         else if(now-card.lockSince<8000)
@@ -782,9 +887,13 @@
           card.peer=peer;
           peer.addTransceiver('video',{direction:'recvonly'});
           peer.addTransceiver('audio',{direction:'recvonly'});
+          // Some browsers deliver streamless track events. Keep both tracks
+          // together instead of replacing the video when the audio arrives.
+          const remoteStream=new MediaStream();
           peer.ontrack=event=>{
             if(card.peer!==peer)return;
-            card.video.srcObject=event.streams[0]||new MediaStream([event.track]);
+            if(!remoteStream.getTracks().includes(event.track))remoteStream.addTrack(event.track);
+            if(card.video.srcObject!==remoteStream)card.video.srcObject=remoteStream;
             card.video.play().catch(()=>{});
             if(event.track.kind==='audio')vuAttach(card,event.track);
           };
@@ -826,6 +935,24 @@
       }
 
       const canvas = document.getElementById('spectrum'), context = canvas.getContext('2d');
+      let spectrumLink=null, decodeGeometry=null, decodePreview=null, decodeDragging=false;
+      function setSpectrumLink(number){
+        if(spectrumLink===number)return;
+        spectrumLink=number;
+        for(const [id,card] of cardElements){
+          const color=colors[(id-1)%colors.length];
+          card.column.querySelector('.receiver-card').style.boxShadow=id===number?`0 0 0 2px ${color}, 0 0 22px ${color}`:'';
+        }
+        draw();
+      }
+      canvas.addEventListener('pointermove',event=>{
+        if(dragging!==null||pointerStart||decodeDragging)return;
+        const rect=canvas.getBoundingClientRect(),mhz=10490.5+(event.clientX-rect.left)/rect.width*9;
+        const candidates=handles.filter(h=>!h.parked && Math.abs(h.frequencyMhz-mhz)<=Math.max(.025,(h.symbolRateKsps||333)*1.3/2000));
+        const nearest=candidates.reduce((best,h)=>!best||Math.abs(h.frequencyMhz-mhz)<Math.abs(best.frequencyMhz-mhz)?h:best,null);
+        setSpectrumLink(nearest?.number??null);
+      });
+      canvas.addEventListener('pointerleave',()=>setSpectrumLink(null));
       let spectrumDisplayTop=0;
       // QO-100 wideband band plan (BATC V3, February 2021): channel centres in MHz, drawn faintly under the spectrum.
       // Rows from the top: very narrow (125/66/33 kS), narrow (500/333/250 kS), wide (1000/1500 kS). The bar widths are for the eye only.
@@ -840,6 +967,15 @@
       const bandPlanInput=document.getElementById('bandplan');
       bandPlanInput.checked=showBandPlan;
       bandPlanInput.addEventListener('change',()=>{showBandPlan=bandPlanInput.checked;try{localStorage.setItem('bandPlan',showBandPlan?'on':'off');}catch{}draw();});
+      // BATC FFT samples encode a logarithmic level, at 65536*19/360 units per dB.
+      function batcLevel(data, mhz, symbolRate) {
+        const per=(data.length-1)/9, half=Math.max(.01,symbolRate/1000*.25);
+        const from=Math.max(0,Math.round((mhz-half-10490.5)*per));
+        const to=Math.min(data.length-1,Math.round((mhz+half-10490.5)*per));
+        let sum=0; for(let i=from;i<=to;i++)sum+=data[i];
+        return to>=from?sum/(to-from+1):0;
+      }
+      function freshForThreshold(){return spectrum.length && Date.now()-spectrumUpdated<5000;}
       function draw() {
         const bounds = canvas.getBoundingClientRect(), scale = window.devicePixelRatio || 1;
         canvas.width = Math.max(1, Math.round(bounds.width * scale));
@@ -860,7 +996,9 @@
           spectrumDisplayTop=spectrumDisplayTop===0?peak:Math.max(peak,spectrumDisplayTop*.98);
         }
         const bandH=showBandPlan?bandPlanHeight:0;
-        const plotY=value=>height-8-bandH-(value/Math.max(1,spectrumDisplayTop))*(height-60-bandH);
+        const displayFloor=spectrum.length?[...spectrum].sort((a,b)=>a-b)[Math.floor(spectrum.length/2)]:0;
+        const displayMin=Math.max(0,displayFloor-(spectrumDisplayTop-displayFloor)*.12);
+        const plotY=value=>height-8-bandH-Math.max(0,Math.min(1,(value-displayMin)/Math.max(1,spectrumDisplayTop-displayMin)))*(height-60-bandH);
         if(spectrum.length){
           const trace=()=>{context.beginPath();spectrum.forEach((value,index)=>{
             const x=width*index/(spectrum.length-1),y=plotY(value);
@@ -886,6 +1024,45 @@
           });
           context.globalAlpha=1;
         }
+        decodeGeometry=null;
+        if(!qsoMode && state.decodeHeight>0 && freshForThreshold()){
+          const ratio=decodePreview??state.decodeRatio??.6, level=state.decodeFloor+ratio*state.decodeHeight;
+          const y=plotY(level), top=plotY(state.decodeFloor+.95*state.decodeHeight), bottom=plotY(state.decodeFloor+.15*state.decodeHeight);
+          decodeGeometry={y,top,bottom,plotBottom:height-8-bandH,plotSpan:height-60-bandH,displayMin,displayRange:Math.max(1,spectrumDisplayTop-displayMin)};
+          context.save();context.strokeStyle='rgba(255,190,90,.6)';context.lineWidth=1;context.setLineDash([3,5]);context.beginPath();context.moveTo(0,y);context.lineTo(width,y);context.stroke();context.setLineDash([]);
+          context.strokeStyle='rgba(255,190,90,.55)';context.lineWidth=4;context.beginPath();context.moveTo(16,top);context.lineTo(16,bottom);context.stroke();
+          context.fillStyle='#dfb35b';context.fillRect(7,y-8,18,16);context.fillStyle='#171914';context.font='bold 12px Segoe UI';context.textAlign='center';context.fillText('≡',16,y+4);
+          context.fillStyle='#ffcb83';context.font='12px Segoe UI';context.textAlign='left';context.fillText('AutoTune level · '+Math.round(ratio*100)+'%',30,y+14);context.restore();
+        }
+        const linked=handles.find(h=>h.number===spectrumLink&&!h.parked);
+        if(linked&&spectrum.length){
+          const half=Math.max(.025,(linked.symbolRateKsps||333)*1.3/2000),per=(spectrum.length-1)/9;
+          const first=Math.max(0,Math.round((linked.frequencyMhz-half-10490.5)*per));
+          const last=Math.min(spectrum.length-1,Math.round((linked.frequencyMhz+half-10490.5)*per));
+          if(last>=first){
+            context.save();context.beginPath();context.moveTo(width*first/(spectrum.length-1),height);
+            for(let i=first;i<=last;i++)context.lineTo(width*i/(spectrum.length-1),plotY(spectrum[i]));
+            context.lineTo(width*last/(spectrum.length-1),height);context.closePath();
+            context.globalAlpha=.35;context.fillStyle=linked.color;context.fill();context.restore();
+          }
+          const label=linked.frequencyMhz.toFixed(3)+' MHz · '+(linked.symbolRateKsps||333)+' kS/s';
+          context.save();context.font='600 12px Segoe UI, sans-serif';context.textAlign='center';
+          const w=context.measureText(label).width+16,cx=Math.max(w/2+4,Math.min(width-w/2-4,(linked.frequencyMhz-10490.5)/9*width));
+          context.fillStyle='#101315';context.fillRect(cx-w/2,height-bandH-30,w,22);
+          context.strokeStyle=linked.color;context.strokeRect(cx-w/2,height-bandH-30,w,22);
+          context.fillStyle='#fff';context.fillText(label,cx,height-bandH-15);context.restore();
+        }
+        const freshSpectrum=spectrum.length && Date.now()-spectrumUpdated<10000;
+        const beacon=freshSpectrum?batcLevel(spectrum,10491.5,1500):0;
+        const floor=freshSpectrum?[...spectrum].sort((a,b)=>a-b)[Math.floor(spectrum.length/2)]:0;
+        const beaconAvailable=beacon>floor+2000;
+        if(beaconAvailable){
+          const y=Math.round(plotY(beacon)*scale)/scale;
+          context.save();context.setLineDash([6,5]);context.strokeStyle='rgba(190,215,245,.55)';context.lineWidth=1;
+          context.beginPath();context.moveTo(0,y);context.lineTo(width,y);context.stroke();context.setLineDash([]);
+          context.fillStyle='#bed7f5';context.font='12px Segoe UI, sans-serif';context.textAlign='left';
+          context.fillText('Beacon · 0 dBb',8,y-6);context.restore();
+        }
         // Transmissions skipped until they go off air: greyed out. Clicking one tunes it, which lifts the skip.
         (state.skipped||[]).forEach(s=>{
           const half=Math.max(.025,(s.symbolRateKsps||333)*1.3/2000),x1=(s.frequencyMhz-half-10490.5)/9*width,x2=(s.frequencyMhz+half-10490.5)/9*width;
@@ -899,36 +1076,38 @@
           context.strokeStyle=handle.color;context.lineWidth=2;
           context.beginPath();context.moveTo(x,0);context.lineTo(x,handle.parked?height*.75:height);context.stroke();
           context.fillStyle=handle.color;context.beginPath();context.moveTo(x-12,0);context.lineTo(x+12,0);context.lineTo(x,16);context.closePath();context.fill();
-          context.fillStyle='#071018';context.font='bold 11px Segoe UI';context.textAlign='center';context.fillText(String(handle.number),x,11);
+          context.fillStyle='#071018';context.font='bold 11px Segoe UI';context.textAlign='center';context.fillText(qsoMode?(handle.number===qsoTuners.a?'1':'2'):String(handle.number),x,11);
         });
         // Labels are decoded service names, never inferred from the BATC trace.
         const occupied=[];
-        context.font='600 12px Segoe UI';context.textAlign='center';
+        context.font='600 12px Segoe UI, sans-serif';context.textAlign='center';context.textBaseline='middle';
         state.receivers.forEach(receiver=>{
           const card=cardElements.get(receiver.number);
           if(!card?.stationName || card.signalLost || !spectrum.length || receiver.frequencyMhz==null)return;
           const frequency=receiver.frequencyMhz;
           const x=(frequency-10490.5)/9*width;
           if(x<0||x>width||receiver.parked)return;
-          const sr=receiver.symbolRateKsps || 333;
-          const from=Math.max(0,Math.floor((frequency-sr/2000-10490.5)/9*(spectrum.length-1)));
-          const to=Math.min(spectrum.length-1,Math.ceil((frequency+sr/2000-10490.5)/9*(spectrum.length-1)));
-          let peak=0;for(let i=from;i<=to;i++)peak=Math.max(peak,spectrum[i]);
           let name=card.stationName;
+          const level=freshSpectrum?batcLevel(spectrum,frequency,receiver.symbolRateKsps||333):0;
+          const relative=beaconAvailable && level>floor+2000 && Math.abs(frequency-10491.5)>=.02 ? (level-beacon)/(65536*19/360) : null;
+          const strength=relative===null?'':(relative>=.05?'+':'')+(Math.abs(relative)<.05?'0.0':relative.toFixed(1))+' dBb';
           const maxWidth=Math.min(180,width-20);
           while(name.length>1&&context.measureText(name).width>maxWidth)name=name.slice(0,-2)+'…';
-          const labelWidth=context.measureText(name).width+14;
-          const center=Math.max(labelWidth/2+4,Math.min(width-labelWidth/2-4,x));
-          let top=Math.max(22,plotY(peak)-26);
+          const labelWidth=Math.max(context.measureText(name).width,context.measureText(strength).width)+14;
+          const labelHeight=strength?36:20;
+          const center=Math.round(Math.max(labelWidth/2+4,Math.min(width-labelWidth/2-4,x))*scale)/scale;
+          let top=24;
           for(let attempt=0;attempt<6;attempt++){
-            if(!occupied.some(r=>Math.abs(center-r.x)<(labelWidth+r.w)/2+4&&Math.abs(top-r.y)<22))break;
-            top=top>=46?top-23:top+46;
+            if(!occupied.some(r=>Math.abs(center-r.x)<(labelWidth+r.w)/2+4&&top<r.y+r.h+4 && r.y<top+labelHeight+4))break;
+            top+=labelHeight+4;
           }
-          occupied.push({x:center,y:top,w:labelWidth});
-          context.fillStyle='#100d06ee';context.fillRect(center-labelWidth/2,top,labelWidth,20);
-          context.strokeStyle='#8f711b';context.lineWidth=1;context.strokeRect(center-labelWidth/2,top,labelWidth,20);
-          context.fillStyle='#ffe29a';context.fillText(name,center,top+14);
+          occupied.push({x:center,y:top,w:labelWidth,h:labelHeight});
+          context.fillStyle='#100d06ee';context.fillRect(center-labelWidth/2,top,labelWidth,labelHeight);
+          context.strokeStyle='#8f711b';context.lineWidth=1;context.strokeRect(center-labelWidth/2,top,labelWidth,labelHeight);
+          context.fillStyle='#ffe29a';context.fillText(name,center,top+10);
+          if(strength){context.fillStyle=relative>=.2?'#ff6e7d':'#bed7f5';context.fillText((relative>=.2?'⚠ ':'')+strength,center,top+26);}
         });
+        context.textBaseline='alphabetic';
       }
 
       function tuneDrag(event) {
@@ -963,6 +1142,19 @@
         const symbolRateKsps=rates.reduce((best,rate)=>Math.abs(Math.log(rate/measured))<Math.abs(Math.log(best/measured))?rate:best,rates[0]);
         return {centerMhz,symbolRateKsps};
       }
+      // If a signal is already received, show its existing tuner rather than attempting a duplicate tune.
+      async function qsoUseExisting(signal, side){
+        if(!qsoMode)return false;
+        const match=state.receivers.find(r=>!r.parked && r.frequencyMhz!=null && Math.abs(r.frequencyMhz-signal.centerMhz)<Math.max(.035,Math.min(r.symbolRateKsps||333,signal.symbolRateKsps)/1000*.4));
+        if(!match)return false;
+        const other=side==='a'?'b':'a',next={...qsoTuners};
+        if(match.number===next[other])next[other]=next[side];
+        next[side]=match.number;
+        if(next.a!==qsoTuners.a||next.b!==qsoTuners.b){await qsoReserve(Object.values(next));qsoTuners=next;}
+        qsoSelected=side;qsoDisplay();await refresh();
+        document.getElementById('spectrumStatus').textContent='';
+        return true;
+      }
       async function tuneFromSpectrum(event) {
         const rect=canvas.getBoundingClientRect();
         const clickedMhz=10490.5+Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*9;
@@ -978,6 +1170,7 @@
           status.textContent='Start receiving before tuning a signal from the spectrum.';
           return;
         }
+        if(qsoMode){try{if(await qsoUseExisting(signal,qsoSelected))return;}catch(error){status.textContent=error.message;return;}}
         const receivers=state.receivers.filter(receiver=>receiver.connected);
         if(!receivers.length){
           status.textContent='No connected tuner is available.';
@@ -985,7 +1178,8 @@
         }
         const free=receivers.filter(r=>r.parked);
         const onBeacon=receivers.filter(r=>!r.parked&&Math.abs((r.frequencyMhz??0)-10491.5)<.001);
-        const eligible=free.length?free:onBeacon.length?onBeacon:receivers;
+        const eligible=qsoMode?receivers.filter(r=>r.number===qsoTuners[qsoSelected]):free.length?free:onBeacon.length?onBeacon:receivers;
+        if(!eligible.length){status.textContent='The selected tuner is unavailable.';return;}
         const receiver=eligible.reduce((nearest,item)=>{
           const position=r=>handles.find(h=>h.number===r.number)?.frequencyMhz ?? r.frequencyMhz ?? 10491.5;
           return Math.abs(position(item)-signal.centerMhz)<Math.abs(position(nearest)-signal.centerMhz)?item:nearest;
@@ -1006,13 +1200,29 @@
       }
       canvas.addEventListener('pointerdown',event=>{
         const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left;
-        const handle=handles.reduce((best,item)=>Math.abs((item.frequencyMhz-10490.5)/9*rect.width-x)<(best?Math.abs((best.frequencyMhz-10490.5)/9*rect.width-x):24)?item:best,null);
+        const y=event.clientY-rect.top;
+        if(decodeGeometry&&x<=30&&y>=decodeGeometry.top-12&&y<=decodeGeometry.bottom+12){
+          decodeDragging=true;canvas.setPointerCapture(event.pointerId);updateDecodePointer(event);event.preventDefault();return;
+        }
+        const handle=(!qsoMode||y<=28)?handles.reduce((best,item)=>Math.abs((item.frequencyMhz-10490.5)/9*rect.width-x)<(best?Math.abs((best.frequencyMhz-10490.5)/9*rect.width-x):24)?item:best,null):null;
         pointerStart={x:event.clientX,y:event.clientY};
         dragging=handle?handle.number:null;
+        if(qsoMode&&handle){qsoSelected=handle.number===qsoTuners.a?'a':'b';qsoDisplay();}
         canvas.setPointerCapture(event.pointerId);
       });
-      canvas.addEventListener('pointermove',tuneDrag);
+      function updateDecodePointer(event){
+        if(!decodeGeometry||!state.decodeHeight)return;
+        const g=decodeGeometry,y=event.clientY-canvas.getBoundingClientRect().top;
+        const level=g.displayMin+(g.plotBottom-y)/g.plotSpan*g.displayRange;
+        decodePreview=Math.max(.15,Math.min(.95,(level-state.decodeFloor)/state.decodeHeight));draw();
+      }
+      canvas.addEventListener('pointermove',event=>{if(decodeDragging)updateDecodePointer(event);else tuneDrag(event);});
       canvas.addEventListener('pointerup',async event=>{
+        if(decodeDragging){
+          decodeDragging=false;const ratio=decodePreview;
+          try{const result=await api('/api/decode-level',{ratio});state.decodeRatio=result.ratio;}catch(error){showError(error);}
+          decodePreview=null;draw();return;
+        }
         if(!pointerStart)return;
         tuneDrag(event);
         const moved=Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>3;
@@ -1026,15 +1236,17 @@
         dragging=null;
         if(!handle)return;
         const signal=detectSignal(handle.frequencyMhz);
+        if(signal&&qsoMode){try{if(await qsoUseExisting(signal,handle.number===qsoTuners.a?'a':'b'))return;}catch(error){showError(error);await refresh();return;}}
         if(signal){
           handle.frequencyMhz=Math.round(signal.centerMhz*1000)/1000;
           handle.symbolRateKsps=signal.symbolRateKsps;
           draw();
         }
         try{await api('/api/tune',{number:handle.number,frequencyMhz:handle.frequencyMhz,symbolRateKsps:handle.symbolRateKsps || 1000});reconnectVideo(handle.number);await refresh();}
-        catch(error){showError(error);}
+        catch(error){showError(error);await refresh();}
       });
       canvas.addEventListener('pointercancel',()=>{
+        if(decodeDragging){decodeDragging=false;decodePreview=null;draw();return;}
         pointerStart=null;
         dragging=null;
         refresh().catch(showError);
@@ -1114,7 +1326,7 @@
       async function outLoad(fillForm){try{outData=await api('/api/streamout');outRender(fillForm);}catch(error){outNote.textContent=error.message;}}
       document.getElementById('out-open').addEventListener('click',async()=>{
         if(outDialog.open)return;
-        outNote.textContent='';await outLoad(true);outDialog.showModal();
+        outNote.textContent='';document.getElementById('out-web-urls').textContent=(state.networkUrls||[]).join('  ·  ')||'No local network address available';await outLoad(true);outDialog.showModal();
         outTimer=setInterval(()=>outLoad(false),2000);
       });
       outDialog.addEventListener('close',()=>{clearInterval(outTimer);outTimer=null;});
@@ -1189,6 +1401,26 @@
       aboutDialog.addEventListener('click',event=>{if(event.target===aboutDialog)aboutDialog.close();});
       document.getElementById('about-close').addEventListener('click',()=>aboutDialog.close());
 
+      // Stations heard: history and listening intervals are maintained by the receiver.
+      const heardDialog=document.getElementById('heard-dialog'),heardContent=document.getElementById('heard-content'),heardSearch=document.getElementById('heard-search');
+      let heardData={entries:[],listening:[],active:[]},heardView='list',heardSelected='',heardDay=Math.floor(Date.now()/86400000),heardTimer=null;
+      const heardKey=e=>(e.callsign||e.name||'').toUpperCase(),heardTime=t=>new Date(t).toISOString().slice(0,16).replace('T',' '),heardDuration=s=>s<60?Math.round(s)+' s':s<3600?Math.round(s/60)+' min':Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min',heardDb=v=>v==null?'—':(v>0?'+':'')+Number(v).toFixed(1)+' dBb';
+      function heardElement(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+      function heardTable(headers,rows,click){const t=heardElement('table',undefined,'heard-table'),h=t.createTHead().insertRow();headers.forEach(x=>h.append(heardElement('th',x)));const b=t.createTBody();rows.forEach((cells,i)=>{const row=b.insertRow();cells.forEach(x=>{row.insertCell().textContent=x;});if(click){row.tabIndex=0;row.onclick=()=>click(i);row.onkeydown=e=>{if(e.key==='Enter')click(i);};}});return t;}
+      function heardGroups(){const groups=new Map();for(const e of heardData.entries){const key=heardKey(e);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);}return [...groups].map(([key,entries])=>({key,entries:entries.sort((a,b)=>Date.parse(b.lastUtc)-Date.parse(a.lastUtc))})).sort((a,b)=>Date.parse(b.entries[0].lastUtc)-Date.parse(a.entries[0].lastUtc));}
+      function heardTrack(entries){const track=heardElement('div',undefined,'heard-track'),start=heardDay*86400000,end=start+86400000;
+        function bar(a,b,cls,title){a=Math.max(a,start);b=Math.min(b,end);if(b<=a)return;const el=heardElement('i',undefined,cls);el.style.left=(a-start)/864000+'%';el.style.width=(b-a)/864000+'%';el.title=title||'';track.append(el);}
+        for(const p of heardData.listening)bar(Date.parse(p.startUtc),Date.parse(p.endUtc)+1000,'on');
+        for(const e of entries)bar(Date.parse(e.startUtc),Date.parse(e.lastUtc)+1000,'tx'+(e.overSeconds?' over':''),`${heardKey(e)} · ${heardTime(e.startUtc)} UTC · ${heardDuration(e.seconds)} · ${heardDb(e.avgDbb)}`);return track;}
+      function heardDraw(){const all=heardGroups(),shown=all.filter(g=>g.key.includes(heardSearch.value.toUpperCase().trim())||g.entries.some(e=>e.name?.toUpperCase().includes(heardSearch.value.toUpperCase().trim())));heardContent.replaceChildren();
+        const selected=all.find(g=>g.key===heardSelected);if(selected){const back=heardElement('button','← All stations','ghost-btn');back.onclick=()=>{heardSelected='';heardDraw();};heardContent.append(back,heardElement('h3',selected.key));
+          const entries=selected.entries,latest=entries[0],dl=heardElement('dl',undefined,'heard-profile'),facts=[['Heard',entries.length+' times'],['Last heard',heardTime(latest.lastUtc)+' UTC'],['Total',heardDuration(entries.reduce((v,e)=>v+e.seconds,0))],['Latest signal',heardDb(latest.avgDbb)],['Frequency',latest.mhz.toFixed(3)+' MHz · '+latest.srKs+' kS/s'],['Mode',latest.mode||'—'],['Provider',latest.info||'—']];for(const [k,v] of facts)dl.append(heardElement('dt',k),heardElement('dd',v));heardContent.append(dl,heardTable(['Start (UTC)','Duration','Strength','Strongest','Above beacon','MHz'],entries.map(e=>[heardTime(e.startUtc),heardDuration(e.seconds),heardDb(e.avgDbb),heardDb(e.strongestDbb),e.overSeconds?heardDuration(e.overSeconds):'—',e.mhz.toFixed(3)])));return;}
+        if(!all.length&&!(heardView==='time'&&heardData.listening.length)){heardContent.append(heardElement('p','No stations heard yet. A station appears after 20 seconds of reception.'));return;}
+        if(heardView==='time'){const bar=heardElement('div',undefined,'heard-toolbar'),prev=heardElement('button','‹ Earlier','ghost-btn'),next=heardElement('button','Later ›','ghost-btn');prev.onclick=()=>{heardDay--;heardDraw();};next.disabled=heardDay>=Math.floor(Date.now()/86400000);next.onclick=()=>{heardDay++;heardDraw();};bar.append(prev,heardElement('strong',new Date(heardDay*86400000).toISOString().slice(0,10)+' UTC'),next);heardContent.append(bar);const hour=heardElement('div',undefined,'heard-line');hour.append(heardElement('span','UTC'),heardElement('span','00:00                         06:00                         12:00                         18:00                         24:00'));heardContent.append(hour);for(const g of shown){if(!g.entries.some(e=>Date.parse(e.startUtc)<(heardDay+1)*86400000&&Date.parse(e.lastUtc)>=heardDay*86400000))continue;const row=heardElement('div',undefined,'heard-line'),b=heardElement('button',g.key);b.onclick=()=>{heardSelected=g.key;heardDraw();};row.append(b,heardTrack(g.entries));heardContent.append(row);}const legend=heardElement('p',undefined,'heard-hint heard-legend');for(const [cls,label] of [['tx','received'],['tx over','above beacon'],['on','listening'],['off','not listening']]){const key=heardElement('span',undefined,'heard-key');key.append(heardElement('i',undefined,'heard-swatch '+cls),label);legend.append(key);}heardContent.append(legend);return;}
+        heardContent.append(heardTable(['Station','Last heard (UTC)','Times','Total','Latest strength'],shown.map(g=>[g.key,heardTime(g.entries[0].lastUtc),String(g.entries.length),heardDuration(g.entries.reduce((v,e)=>v+e.seconds,0)),heardDb(g.entries[0].avgDbb)]),i=>{heardSelected=shown[i].key;heardDraw();}));}
+      async function heardRefresh(){try{heardData=await api('/api/heard');heardDraw();}catch(error){heardContent.textContent='Could not load station history: '+error.message;}}
+      document.getElementById('heard-open').onclick=()=>{heardDialog.showModal();heardRefresh();clearInterval(heardTimer);heardTimer=setInterval(heardRefresh,5000);};document.getElementById('heard-close').onclick=()=>heardDialog.close();heardDialog.addEventListener('close',()=>clearInterval(heardTimer));heardSearch.oninput=()=>{heardSelected='';heardDraw();};document.getElementById('heard-list-mode').onclick=()=>{heardView='list';heardSelected='';heardDraw();};document.getElementById('heard-time-mode').onclick=()=>{heardView='time';heardSelected='';heardDraw();};
+
       // ---- Settings: the LNB oscillator frequency ----
       const settingsDialog=document.getElementById('settings-dialog'),lnbInput=document.getElementById('lnb-input'),lnbPreview=document.getElementById('lnb-preview'),lnbNote=document.getElementById('lnb-note'),lnbApply=document.getElementById('lnb-apply');
       let settingsData=null,calRunning=false,calTimer=null;
@@ -1208,7 +1440,7 @@
         lnbApply.disabled=!!problem||calRunning;
         lnbPreview.classList.toggle('bad',!!problem);
         if(problem){lnbPreview.textContent=lnbInput.value===''?'':problem;return;}
-        lnbPreview.replaceChildren(document.createTextNode('The tuner will receive '),Object.assign(document.createElement('b'),{textContent:lnbText(settingsData.bandLowMhz-mhz)+' to '+lnbText(settingsData.bandHighMhz-mhz)+' MHz'}),document.createTextNode(' (the beacon at '+lnbText(10491.5-mhz)+' MHz).'));
+        lnbPreview.textContent='';
       }
       lnbInput.addEventListener('input',()=>{lnbNote.textContent='';lnbNote.className='set-note';lnbShow();});
       lnbInput.addEventListener('keydown',event=>{if(event.key==='Enter'&&!lnbApply.disabled)lnbApply.click();});
@@ -1256,12 +1488,15 @@
           const progress=cal.tuners.find(t=>t.number===item.number);
           mid.className='cal-state';
           if(progress){const [text,kind]=calStatus(progress,cal.rounds);mid.textContent=text;mid.classList.add(...(kind?[kind]:[]));}
-          else mid.textContent=item.at?'Calibrated':'Not calibrated yet';
+          else mid.textContent=item.at?'Offset measured':'Offset not measured yet';
           value.className='cal-value';
           const khz=progress&&progress.correctionKhz!==undefined?progress.correctionKhz:item.correctionKhz;
           value.textContent=(khz>0?'+':khz<0?'−':'')+Math.abs(khz).toFixed(1)+' kHz';
           const small=document.createElement('small');small.textContent=item.at?new Date(item.at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'correction';value.append(small);
-          row.append(number,mid,value);return row;
+          const button=document.createElement('button');button.type='button';button.className='ghost-btn';button.textContent='Measure';
+          button.setAttribute('aria-label',`Measure frequency offset for tuner ${item.number}`);button.disabled=cal.running||!data.started||!item.connected;
+          button.addEventListener('click',async()=>{try{calRender(await api('/api/calibration/start',{number:item.number}));}catch(error){calNote.textContent=error.message;calNote.className='set-note bad';}});
+          row.append(number,mid,value,button);return row;
         }));
       }
       async function calLoad(){try{calRender(await api('/api/calibration'));}catch(error){calNote.textContent=error.message;calNote.className='set-note bad';}}
@@ -1295,21 +1530,29 @@
     const panel=document.querySelector('#chat-panel'),btn=document.querySelector('#chat-open'),badge=document.querySelector('#chat-badge'),list=document.querySelector('#chat-messages'),status=document.querySelector('#chat-status'),who=document.querySelector('#chat-who'),whoList=document.querySelector('#chat-who-list'),callBox=document.querySelector('#chat-call'),nameBox=document.querySelector('#chat-name'),asLine=document.querySelector('#chat-as'),input=document.querySelector('#chat-input'),send=document.querySelector('#chat-send'),note=document.querySelector('#chat-note'),head=document.querySelector('#chat-head');
     const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch(e){}return '';};
     let started=false,last=0,generation=-1,unread=0,busy=false,online=false,tick=0,fastUntil=0;
-    const isOpen=()=>panel.classList.contains('open'),me=()=>(callBox.value.trim().toUpperCase()+' '+nameBox.value.trim()).trim();
+    const isOpen=()=>panel.classList.contains('open'),me=()=>(callBox.value.trim()+' '+nameBox.value.trim()).trim();
     callBox.value=keep('chatCall');nameBox.value=keep('chatName');
-    function identity(){callBox.value=callBox.value.replace(/[^A-Za-z0-9\/]/g,'');keep('chatCall',callBox.value);keep('chatName',nameBox.value);
-      asLine.textContent=callBox.value?'You appear as: '+me():'Enter your callsign to write in the chat.';input.disabled=send.disabled=!online||!callBox.value;
-      input.placeholder=!callBox.value?'Enter your callsign first':online?'Message':'Not connected';}
+    function identity(){keep('chatCall',callBox.value);keep('chatName',nameBox.value);
+      const hasCall=!!callBox.value.trim();asLine.textContent=hasCall?'You appear as: '+me():'Enter your callsign to write in the chat.';input.disabled=send.disabled=!online||!hasCall;
+      input.placeholder=!hasCall?'Enter your callsign first':online?'Message':'Not connected';}
     callBox.oninput=nameBox.oninput=identity;
     function clock(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+    let only='';
+    const filterBar=document.querySelector('#chat-filter'),filterText=document.querySelector('#chat-filter-text'),search=document.querySelector('#chat-search'),searchCount=document.querySelector('#chat-search-count');
+    const wanted=(name,message)=>(!only||name===only||(me()!==''&&name===me())) && (!search.value.trim()||name.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase())||message.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase()));
+    function filtered(){filterBar.hidden=!only;if(only){const n=[...list.children].filter(row=>row.dataset.name===only).length;filterText.textContent='Showing only '+only+' ('+n+(n===1?' message)':' messages)');}const n=[...list.children].filter(row=>!row.hidden).length;searchCount.textContent=search.value.trim()?n+(n===1?' match':' matches'):'';}
+    function applyFilters(){for(const row of list.children)row.hidden=!wanted(row.dataset.name,row.dataset.message);filtered();}
+    function pick(name){only=name.trim();applyFilters();list.scrollTop=list.scrollHeight;}
+    search.oninput=applyFilters;
+    document.querySelector('#chat-all').onclick=()=>pick('');
     function line(m){const row=document.createElement('div'),t=document.createElement('span'),n=document.createElement('span'),x=document.createElement('span');row.className='cmsg'+(me()&&m.name===me()?' mine':'');
-      t.className='cmsg-time';t.textContent=clock(m.time);n.className='cmsg-name';n.textContent=m.name;x.textContent=m.message;row.append(t,n,x);list.append(row);}
+      t.className='cmsg-time';t.textContent=clock(m.time);n.className='cmsg-name';n.textContent=m.name;x.textContent=m.message;row.dataset.name=m.name.trim();row.dataset.message=m.message;row.hidden=!wanted(row.dataset.name,row.dataset.message);n.title='Show only messages from '+m.name;n.onclick=()=>pick(m.name);row.append(t,n,x);list.append(row);}
     function names(nicks){const seen=[...new Set(nicks.map(s=>s.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));who.hidden=!online;who.textContent=seen.length+' in chat '+(whoList.classList.contains('open')?'▴':'▾');
-      whoList.replaceChildren(...seen.map(s=>{const e=document.createElement('span');e.textContent=s;if(s===me())e.style.color='#89c7a4';return e;}));}
+      whoList.replaceChildren(...seen.map(s=>{const e=document.createElement('span');e.textContent=s;e.title='Show only messages from '+s;e.onclick=()=>{whoList.classList.remove('open');pick(s);pollChat();};if(s===me())e.style.color='#89c7a4';return e;}));}
     async function pollChat(){if(busy)return;busy=true;let soon=false;
       try{const response=await fetch('/api/chat?since='+last+'&generation='+generation,{cache:'no-store'});if(!response.ok)throw Error();const d=await response.json();
         const atEnd=d.reset||list.scrollHeight-list.scrollTop-list.clientHeight<40;if(d.reset){list.replaceChildren();last=0;}
-        for(const m of d.messages){line(m);last=m.n;if(!d.reset&&!isOpen())unread++;}generation=d.generation;online=d.connected;
+        for(const m of d.messages){line(m);last=m.n;if(!d.reset&&!isOpen())unread++;}filtered();generation=d.generation;online=d.connected;
         status.textContent=d.connected?(d.viewers==null?'connected':d.viewers+' watching'):(d.error||'connecting…');names(d.nicks);
         if(atEnd)list.scrollTop=list.scrollHeight;badge.hidden=!unread;badge.textContent=unread>99?'99+':unread;
         // Generation 0 = the BATC history has not arrived yet: ask again soon instead of waiting for the 2 s poll.
@@ -1319,8 +1562,13 @@
     function show(on){panel.classList.toggle('open',on);btn.setAttribute('aria-expanded',String(on));if(!on)return;started=true;fastUntil=Date.now()+10000;unread=0;badge.hidden=true;pollChat();list.scrollTop=list.scrollHeight;(callBox.value?input:callBox).focus();}
     btn.onclick=()=>show(!isOpen());document.querySelector('#chat-close').onclick=()=>show(false);
     who.onclick=()=>{whoList.classList.toggle('open');pollChat();};
-    document.querySelector('#chat-form').onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text||!callBox.value)return;
-      try{await api('/api/chat/send',{callsign:callBox.value,name:nameBox.value.trim(),text});input.value='';note.textContent='';setTimeout(pollChat,500);}catch(err){note.textContent=err.message;}};
+    document.querySelector('#chat-form').onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text||!callBox.value.trim())return;
+      try{
+        const response=await fetch('/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({callsign:callBox.value,name:nameBox.value.trim(),text})});
+        const result=await response.json();
+        if(!response.ok)throw new Error(result.error||response.statusText);
+        input.value='';note.textContent='';setTimeout(pollChat,500);
+      }catch(err){note.textContent=err.message;}};
     setInterval(()=>{tick++;if(started&&!document.hidden&&(isOpen()||tick%3===0))pollChat();},2000);
     // movable by its title bar (position remembered in this browser)
     function place(left,top){panel.style.right='auto';panel.style.left=Math.max(0,Math.min(innerWidth-80,left))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-40,top))+'px';}

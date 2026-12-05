@@ -23,7 +23,7 @@ namespace QocastPlayer.Receiver
         private ushort[] _samples;
         private DateTime _received;
         private long _version;
-        public BatcMonitor() { _task = Task.Run(ReadLoop); }
+        public BatcMonitor() { _task = Task.Run((Func<Task>)ReadLoop); }
         public bool Snapshot(out ushort[] samples, out long version)
         {
             lock (_sync) { samples = _samples; version = _version; return samples != null && DateTime.UtcNow - _received < TimeSpan.FromSeconds(5); }
@@ -64,8 +64,11 @@ namespace QocastPlayer.Receiver
         public void Dispose() { _cancel.Cancel(); _task.Wait(3000); }
 
         // Same fitted-floor detector as SDR-Tiouner's auto_monitor.h.
-        public static List<ScanCarrier> Detect(ushort[] fft, out bool beaconVisible)
+        public static List<ScanCarrier> Detect(ushort[] fft, out bool beaconVisible, double ratio = .6)
+        { double floor, height; return Detect(fft, out beaconVisible, ratio, out floor, out height); }
+        public static List<ScanCarrier> Detect(ushort[] fft, out bool beaconVisible, double ratio, out double referenceFloor, out double referenceHeight)
         {
+            referenceFloor = 0; referenceHeight = 0;
             beaconVisible=false;
             var found=new List<ScanCarrier>();
             if(fft==null || fft.Length<32)return found;
@@ -91,15 +94,23 @@ namespace QocastPlayer.Receiver
             }
             var floor=new double[n];for(int i=0;i<n;i++){double x=(double)i/(n-1);floor[i]=c[0]+c[1]*x+c[2]*x*x;}
             double common=floor.OrderBy(x=>x).ElementAt(n/10);
+            // Use the beacon-relative AutoTune level to separate adjacent signals.
+            // The low noise-floor threshold alone can join two carriers across a
+            // shallow valley even when each clearly rises above the chosen level.
+            int beaconStart=Math.Max(0,(int)Math.Round((10491.2-10490.5)/step));
+            int beaconEnd=Math.Min(n-1,(int)Math.Round((10491.8-10490.5)/step));
+            double beaconPeak=0;
+            for(int b=beaconStart;b<=beaconEnd;b++) beaconPeak=Math.Max(beaconPeak,sm[b]-common);
+            double separationLevel=common+beaconPeak*ratio;
             uint[] rates={25,33,50,66,125,250,333,500,1000,1500,2000};
             for(int i=0;i<n;)
             {
-                if(sm[i]<floor[i]+2000){i++;continue;}
+                if(sm[i]<floor[i]+2000 || sm[i]<separationLevel){i++;continue;}
                 int begin=i,peak=i;
-                while(i<n&&sm[i]>=floor[i]+2000){if(sm[i]>sm[peak])peak=i;i++;}
+                while(i<n&&sm[i]>=floor[i]+2000&&sm[i]>=separationLevel){if(sm[i]>sm[peak])peak=i;i++;}
                 if(begin==0||i==n||i-begin<3)continue;
                 double half=floor[peak]+(sm[peak]-floor[peak])*.5;int l=peak,r=peak;
-                while(l>begin&&sm[l-1]>half)l--;while(r+1<i&&sm[r+1]>half)r++;
+                while(l>0&&sm[l-1]>half)l--;while(r+1<n&&sm[r+1]>half)r++;
                 double frequency=10490.5+(l+r)*.5*step,measured=(r-l+1)*step*1000;
                 if(measured<18||measured>2800)continue;
                 uint rate=rates.OrderBy(v=>Math.Abs(Math.Log(v/measured))).First();
@@ -109,7 +120,8 @@ namespace QocastPlayer.Receiver
             var beacon=found.FirstOrDefault(x=>x.FrequencyMhz==10491.5&&x.SymbolRateKsps==1500);
             if(beacon==null)return new List<ScanCarrier>();
             beaconVisible=true;
-            return found.Where(x=>x.FrequencyMhz>=10492&&x.FrequencyMhz<=10499.4&&x.Strength>=beacon.Strength*.6).OrderBy(x=>x.FrequencyMhz).ToList();
+            referenceFloor=common; referenceHeight=beacon.Strength;
+            return found.Where(x=>x.FrequencyMhz>=10492&&x.FrequencyMhz<=10499.4&&x.Strength>=beacon.Strength*ratio).OrderBy(x=>x.FrequencyMhz).ToList();
         }
     }
 }

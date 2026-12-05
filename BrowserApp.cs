@@ -24,8 +24,13 @@ namespace QocastPlayer
 
         private readonly ReceiverNode[] _receivers;
         private readonly HttpListener _listener = new HttpListener();
+        private readonly LanWebProxy _lanWeb = new LanWebProxy();
         private readonly BrowserVideoRelay _videoRelay;
         private readonly object _stateSync = new object();
+        private readonly object _pageSync = new object();
+        private readonly Dictionary<string, long> _openPages = new Dictionary<string, long>();
+        private readonly HashSet<string> _closedPages = new HashSet<string>();
+        private long? _lastPageClosed;
         private volatile bool _stopping;
         private volatile bool _started;
         private TrayController _tray;
@@ -38,9 +43,12 @@ namespace QocastPlayer
         private volatile bool _calibrating;
         private readonly QocastPlayer.Control.Recorder _recorder = new QocastPlayer.Control.Recorder(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Recordings"), Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "recorder.json"));
         private readonly QocastPlayer.Control.StreamOut _streamOut = new QocastPlayer.Control.StreamOut(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "streamout.json"));
+        private readonly QocastPlayer.Control.HeardLog _heard = new QocastPlayer.Control.HeardLog(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "heard.json"));
         private readonly ManualResetEvent _controlStop = new ManualResetEvent(false);
         private Thread _controlThread;
+        private readonly Dictionary<string, Tuple<DateTime, int[]>> _qsoReservations = new Dictionary<string, Tuple<DateTime, int[]>>();
         private bool _autoTune;
+        private double _decodeRatio = .6, _decodeFloor, _decodeHeight;
         private long _scanVersion;
         private string _scanStatus = "Waiting for reception";
         private readonly string _autoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "autotune.json");
@@ -56,7 +64,7 @@ namespace QocastPlayer
                     return new ReceiverNode(
                         number,
                         device,
-                        new ReceiverService(config, device.Serial, device.PicoTuner, device.PicoKey),
+                        new ReceiverService(config, device.Serial, device.PicoTuner, device.PicoKey, device.PrimarySerial, device.SecondStreamSerial, device.BoardChannel, device.NetworkAddress, device.NetworkBasePort, device.NetworkChannel),
                         StartFrequencies[tuneIndex],
                         StartSymbolRates[tuneIndex]);
                 })
@@ -72,7 +80,7 @@ namespace QocastPlayer
                 _tsAnalyzers[tunerNumber] = analyzer;
                 node.Service.TsTap = (data, count) => { _streamOut.Feed(tunerNumber, data, count); analyzer.Feed(data, count); _recorder.Feed(tunerNumber, data, count); };
             }
-            try { if (File.Exists(_autoPath)) _autoTune = JObject.Parse(File.ReadAllText(_autoPath)).Value<bool>("enabled"); }
+            try { if (File.Exists(_autoPath)) { var saved = JObject.Parse(File.ReadAllText(_autoPath)); _autoTune = saved.Value<bool>("enabled"); double ratio = saved.Value<double?>("ratio") ?? .6; if (ratio >= .15 && ratio <= .95) _decodeRatio = ratio; } }
             catch (Exception ex) { Log.Warning(ex, "Could not read AutoTune preference; using off"); }
         }
 
@@ -81,6 +89,7 @@ namespace QocastPlayer
             string prefix = "http://127.0.0.1:" + Port + "/";
             _listener.Prefixes.Add(prefix);
             _listener.Start();
+            _lanWeb.Start();
             _updates.Start();   // asks GitHub once a day whether a newer version exists (Settings can switch it off)
             string url = prefix;
             _tray = new TrayController(url, Stop);
@@ -125,6 +134,17 @@ namespace QocastPlayer
         {
             try
             {
+                // Browser requests may come from the local page or one of the LAN pages,
+                // but not from an unrelated website making cross-origin control requests.
+                string origin = context.Request.Headers["Origin"];
+                if (!String.IsNullOrEmpty(origin))
+                {
+                    Uri uri;
+                    bool allowed = Uri.TryCreate(origin, UriKind.Absolute, out uri) && uri.Scheme == "http" &&
+                        ((uri.Host == "127.0.0.1" && uri.Port == Port) ||
+                         _lanWeb.Addresses.Any(a => String.Equals(a.TrimEnd('/'), uri.GetLeftPart(UriPartial.Authority), StringComparison.OrdinalIgnoreCase)));
+                    if (!allowed) { context.Response.StatusCode = 403; context.Response.Close(); return; }
+                }
                 HandleRequest(context);
             }
             catch (Exception ex) when (ex is InvalidDataException
@@ -132,6 +152,7 @@ namespace QocastPlayer
                 || ex is OverflowException
                 || ex is FormatException)
             {
+                Log.Warning("Web request {Method} {Path} rejected: {Reason}", context.Request.HttpMethod, context.Request.Url.AbsolutePath, ex.Message);
                 TryWriteError(context.Response, 400, ex.Message);
             }
             catch (HttpListenerException ex)
@@ -212,12 +233,59 @@ namespace QocastPlayer
                         started = _started,
                         autoTune = _autoTune,
                         skipped = _policy.SkippedTransmissions().Select(s => new { frequencyMhz = s.Item1, symbolRateKsps = s.Item2 }),
+                        decodeRatio = _decodeRatio, decodeFloor = _decodeFloor, decodeHeight = _decodeHeight,
                         scanStatus = _scanStatus,
                         webRtcPort = BrowserVideoRelay.WebRtcPort,
+                        networkUrls = _lanWeb.Addresses,
                         receivers = _receivers.Select(receiver => receiver.GetState(_videoRelay.GetDiagnostics(receiver.Number)))
                     });
                 }
                 return;
+            }
+
+            if (context.Request.HttpMethod == "POST" && path.StartsWith("/api/page/", StringComparison.Ordinal))
+            {
+                string client = context.Request.QueryString["client"];
+                string action = path.Substring("/api/page/".Length);
+                Guid id;
+                if (!Guid.TryParseExact(client, "N", out id) || (action != "claim" && action != "heartbeat" && action != "release"))
+                    throw new InvalidDataException("Invalid page request");
+                lock (_pageSync)
+                {
+                    long now = Stopwatch.GetTimestamp();
+                    if (action == "release")
+                    {
+                        if (_openPages.Remove(client))
+                        {
+                            _closedPages.Add(client);
+                            foreach (string stale in _openPages.Where(p => (now - p.Value) / (double)Stopwatch.Frequency > 150).Select(p => p.Key).ToArray())
+                                _openPages.Remove(stale);
+                            if (_openPages.Count == 0) _lastPageClosed = now;
+                        }
+                    }
+                    else if (action == "claim" || !_closedPages.Contains(client))
+                    {
+                        _closedPages.Remove(client);
+                        _openPages[client] = now;
+                        _lastPageClosed = null;
+                    }
+                }
+                WriteJson(context.Response, 200, new { ok = true });
+                return;
+            }
+
+            if (context.Request.HttpMethod == "GET" && path == "/api/heard")
+            { lock (_stateSync) WriteJson(context.Response, 200, _heard.Snapshot()); return; }
+
+            if (context.Request.HttpMethod == "POST" && path == "/api/qso-reservation")
+            {
+                JObject request; using (var reader = new StreamReader(context.Request.InputStream, context.Request.ContentEncoding)) request = JObject.Parse(reader.ReadToEnd());
+                string client = request.Value<string>("client"); Guid id;
+                if (!Guid.TryParseExact(client, "N", out id) || !(request["tuners"] is JArray)) throw new InvalidDataException("Invalid QSO reservation");
+                int[] numbers = ((JArray)request["tuners"]).Select(x => (int)x).ToArray();
+                if (numbers.Length > 2 || numbers.Distinct().Count() != numbers.Length || numbers.Any(n => !_receivers.Any(r => r.Number == n))) throw new InvalidDataException("Invalid QSO tuners");
+                lock (_stateSync) { if (numbers.Length == 0) _qsoReservations.Remove(client); else _qsoReservations[client] = Tuple.Create(DateTime.UtcNow, numbers); }
+                WriteJson(context.Response, 200, new { ok = true }); return;
             }
 
             if (context.Request.HttpMethod == "POST" && path == "/api/start")
@@ -239,10 +307,28 @@ namespace QocastPlayer
                 {
                     bool enabled = request.Value<bool>("enabled");
                     string temporary = _autoPath + ".tmp";
-                    File.WriteAllText(temporary, new JObject { ["enabled"] = enabled }.ToString());
+                    File.WriteAllText(temporary, new JObject { ["enabled"] = enabled, ["ratio"] = _decodeRatio }.ToString());
                     if (File.Exists(_autoPath)) File.Replace(temporary, _autoPath, null); else File.Move(temporary, _autoPath);
                     _autoTune = enabled;
                     WriteJson(context.Response, 200, new { autoTune = _autoTune });
+                }
+                return;
+            }
+
+            if (context.Request.HttpMethod == "POST" && path == "/api/decode-level")
+            {
+                JObject request;
+                using (var reader = new StreamReader(context.Request.InputStream, context.Request.ContentEncoding)) request = JObject.Parse(reader.ReadToEnd());
+                double? ratio = request.Value<double?>("ratio");
+                if (!ratio.HasValue || double.IsNaN(ratio.Value) || double.IsInfinity(ratio.Value) || ratio.Value < .15 || ratio.Value > .95)
+                    throw new InvalidDataException("Decode level must be between 15% and 95%");
+                lock (_stateSync)
+                {
+                    string temporary = _autoPath + ".tmp";
+                    File.WriteAllText(temporary, new JObject { ["enabled"] = _autoTune, ["ratio"] = ratio.Value }.ToString());
+                    if (File.Exists(_autoPath)) File.Replace(temporary, _autoPath, null); else File.Move(temporary, _autoPath);
+                    _decodeRatio = ratio.Value;
+                    WriteJson(context.Response, 200, new { ratio = _decodeRatio });
                 }
                 return;
             }
@@ -305,7 +391,13 @@ namespace QocastPlayer
 
             if (context.Request.HttpMethod == "POST" && path == "/api/calibration/start")
             {
-                StartCalibration();
+                JObject request;
+                using (var reader = new StreamReader(context.Request.InputStream, context.Request.ContentEncoding))
+                    request = JObject.Parse(reader.ReadToEnd());
+                var number = request["number"];
+                if (number != null && (number.Type != JTokenType.Integer || (long)number < 1 || (long)number > Int32.MaxValue))
+                    throw new InvalidDataException("Invalid tuner number.");
+                StartCalibration(number == null ? (int?)null : (int)number);
                 WriteJson(context.Response, 200, CalibrationSnapshot());
                 return;
             }
@@ -427,6 +519,7 @@ namespace QocastPlayer
                 saved = _receivers.Select(r => new
                 {
                     number = r.Number,
+                    connected = r.Service.Connected,
                     correctionKhz = Math.Round(AppSettings.CorrectionHz(r.Device.Serial) / 1000.0, 2),
                     at = AppSettings.CalibrationTime(r.Device.Serial)?.ToString("s")
                 }).ToArray()
@@ -435,14 +528,16 @@ namespace QocastPlayer
 
         // All connected tuners are tuned to the beacon, away and back, and their frequency error is measured (see Calibrator).
         // The tuners return to what they were doing when it is finished.
-        private void StartCalibration()
+        private void StartCalibration(int? number)
         {
             lock (_stateSync)
             {
                 if (!_started) throw new InvalidDataException("Start receiving first.");
                 if (_calibrator.Running || _calibrating) throw new InvalidDataException("A calibration is already running.");
-                var before = _receivers.Select(r => new { Node = r, Frequency = r.Slot.Parked ? (double?)null : r.Slot.Frequency, Rate = r.Slot.Rate }).ToList();
-                var targets = _receivers.Where(r => r.Service.Connected).Select(node => new QocastPlayer.Control.CalibrationTarget
+                var selected = _receivers.Where(r => r.Service.Connected && (!number.HasValue || r.Number == number.Value)).ToList();
+                if (selected.Count == 0) throw new InvalidDataException(number.HasValue ? "That tuner is not connected." : "No tuner is connected.");
+                var before = selected.Select(r => new { Node = r, Frequency = r.Slot.Parked ? (double?)null : r.Slot.Frequency, Rate = r.Slot.Rate }).ToList();
+                var targets = selected.Select(node => new QocastPlayer.Control.CalibrationTarget
                 {
                     Number = node.Number,
                     Serial = node.Device.Serial,
@@ -481,7 +576,7 @@ namespace QocastPlayer
             if (!_monitor.Snapshot(out samples, out version)) samples = null;
             bool beacon;
             // Stations first, left to right; the beacon only takes a tuner that is left over.
-            var stations = BatcMonitor.Detect(samples, out beacon).OrderBy(c => c.FrequencyMhz)
+            var stations = BatcMonitor.Detect(samples, out beacon, _decodeRatio).OrderBy(c => c.FrequencyMhz)
                 .Take(_receivers.Length).ToArray();
             lock (_stateSync)
             {
@@ -522,22 +617,63 @@ namespace QocastPlayer
             Log.Information("Parked tuner {Number}", receiver.Number);
         }
 
+        private static double? HeardStrength(ushort[] samples, double frequency, uint rate)
+        {
+            if (samples == null || samples.Length < 32) return null;
+            Func<double, uint, double> level = (mhz, sr) => {
+                double per = (samples.Length - 1) / 9.0, half = Math.Max(.01, sr / 1000.0 * .25);
+                int a = Math.Max(0, (int)Math.Round((mhz - half - 10490.5) * per));
+                int b = Math.Min(samples.Length - 1, (int)Math.Round((mhz + half - 10490.5) * per));
+                if (b < a) return 0; double sum = 0; for (int i = a; i <= b; i++) sum += samples[i]; return sum / (b - a + 1);
+            };
+            double reference = level(10491.5, 1500), signal = level(frequency, rate);
+            double floor = samples.OrderBy(x => x).ElementAt(samples.Length / 2);
+            return reference > floor + 2000 && signal > floor + 2000 ? (double?)((signal - reference) / (65536.0 * 19 / 360)) : null;
+        }
+
         private void ControlLoop()
         {
             while (!_controlStop.WaitOne(1000))
             {
                 try
                 {
+                    lock (_pageSync)
+                    {
+                        if (_lastPageClosed.HasValue && (Stopwatch.GetTimestamp() - _lastPageClosed.Value) / (double)Stopwatch.Frequency >= 15)
+                        {
+                            Log.Information("Last browser page closed; stopping application");
+                            Stop();
+                            return;
+                        }
+                    }
                     ushort[] samples; long version;
                     bool fresh = _monitor.Snapshot(out samples, out version), beacon = false;
-                    var carriers = fresh ? BatcMonitor.Detect(samples, out beacon) : new List<ScanCarrier>();
                     lock (_stateSync)
                     {
+                        double floor = 0, height = 0;
+                        var carriers = fresh ? BatcMonitor.Detect(samples, out beacon, _decodeRatio, out floor, out height) : new List<ScanCarrier>();
+                        _decodeFloor = floor; _decodeHeight = height;
                         _scanStatus = !fresh ? "BATC feed unavailable · automatic assignment paused" : _autoTune ? "AutoTune · monitoring band" : "Manual tuning";
                         if (!_started || _stopping) continue;
                         if (_calibrating) { _scanStatus = "Calibrating the tuners on the beacon"; continue; }
+                        foreach (string client in _qsoReservations.Where(p => (DateTime.UtcNow - p.Value.Item1).TotalSeconds > 12).Select(p => p.Key).ToArray()) _qsoReservations.Remove(client);
+                        var reserved = new HashSet<int>(_qsoReservations.Values.SelectMany(p => p.Item2));
+                        foreach (var node in _receivers) node.Slot.Reserved = reserved.Contains(node.Number);
                         foreach (var receiver in _receivers)
                         { receiver.Slot.Connected = receiver.Service.Connected; receiver.Slot.Locked = receiver.Service.State == ReceiverState.Locked; }
+                        var heardSamples = new List<QocastPlayer.Control.HeardLog.Entry>();
+                        foreach (var node in _receivers.Where(r => !r.Slot.Parked && !r.Slot.OnBeacon && r.Slot.Locked))
+                        {
+                            var service = node.Service.Service; var status = node.Service.LastStatus;
+                            if (service == null || String.IsNullOrWhiteSpace(service.ServiceName) || status == null) continue;
+                            string call = QocastPlayer.Control.Recorder.CallsignOf(service.ServiceName);
+                            if (call == "NOCALLSIGN") call = "";
+                            double? relative = fresh && beacon ? HeardStrength(samples, node.Slot.Frequency.Value, node.Slot.Rate) : null;
+                            string mode; var modes = status.T1P2_demod_status == 2 ? lookups.modcod_lookup_dvbs2 : lookups.modcod_lookup_dvbs;
+                            modes.TryGetValue(status.T1P2_modcode, out mode);
+                            heardSamples.Add(new QocastPlayer.Control.HeardLog.Entry { callsign = call, name = service.ServiceName, info = service.ServiceProvider, radio = node.Device.Name, mhz = node.Slot.Frequency.Value, srKs = node.Slot.Rate, mode = mode, merSum = status.T1P2_mer / 10.0, strengthCount = relative.HasValue ? 1 : 0, strengthSum = relative ?? 0 });
+                        }
+                        _heard.Tick(DateTime.UtcNow, heardSamples, _receivers.Any(r => r.Slot.Connected));
                         foreach (var node in _receivers)   // the recorder: everything a tuner is locked on, the beacon excepted
                             _recorder.Tick(node.Number, !node.Slot.Parked && node.Slot.Locked && !node.Slot.OnBeacon, _tsAnalyzers[node.Number].ServiceName());
                         var actions = _policy.Tick(_receivers.Select(r => r.Slot).ToList(), carriers, fresh, beacon,
@@ -748,8 +884,10 @@ namespace QocastPlayer
             if (_listener.IsListening)
                 _listener.Stop();
             _listener.Close();
+            _lanWeb.Dispose();
             if (_controlThread != null) _controlThread.Join(5000);
             _calibrator.Cancel();
+            lock (_stateSync) _heard.Close();
             _updates.Dispose();
             _recorder.Dispose();
             _chat.Dispose();
@@ -802,6 +940,11 @@ namespace QocastPlayer
                     video = video,
                     parked = Slot.Parked,
                     name = Device.Name,
+                    deviceType = Device.NetworkAddress != null ? "PicoTuner Ethernet" : Device.IsPicoTuner ? "PicoTuner" : "MiniTiouner",
+                    deviceChannel = Device.NetworkAddress != null ? (int?)Device.NetworkChannel : Device.IsPicoTuner ? (int?)Device.PicoTuner : Device.DualExperimental ? Device.BoardChannel : (int?)null,
+                    dualExperimental = Device.DualExperimental || Device.NetworkAddress != null,
+                    networkAddress = Device.NetworkAddress,
+                    networkBasePort = Device.NetworkAddress != null ? (int?)Device.NetworkBasePort : null,
                     serial = Device.Serial,
                     usbDescription = Device.UsbDescription,
                     driverVersion = Device.DriverVersion,

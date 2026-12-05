@@ -27,7 +27,12 @@ namespace QocastPlayer.Receiver
         private const int ThreadStopMs = 3000;
 
         private readonly PlayerConfig _config;
+        private readonly string _networkAddress;
+        private readonly int _networkBasePort, _networkChannel;
+        private PicoEthernetReceiver _network;
         private readonly string _deviceSerial;
+        private readonly int _boardChannel;
+        private readonly string _primarySerial, _secondSerial;
         private readonly int _picoTuner;       // 0 = MiniTiouner, 1 or 2 = that tuner of the PicoTuner
         private readonly string _picoKey;      // which PicoTuner, when several are plugged in (see PicoTunerInterface)
         private readonly object _lock = new object();
@@ -44,7 +49,7 @@ namespace QocastPlayer.Receiver
         private TunerStatus _lastStatus;
 
         // station name etc. from the stream (OpenTuner's TSParserThread, fed while locked)
-        private readonly TSParserThread _parser;
+        private TSParserThread _parser;
         private TSStatus _service;
 
         // received transport stream, read by the video player; oldest bytes are dropped when full
@@ -56,13 +61,14 @@ namespace QocastPlayer.Receiver
         // raised on a worker thread
         public event Action<ReceiverState> StateChanged;
 
-        public ReceiverService(PlayerConfig config, string deviceSerial = null, int picoTuner = 0, string picoKey = null)
+        public ReceiverService(PlayerConfig config, string deviceSerial = null, int picoTuner = 0, string picoKey = null, string primarySerial = null, string secondSerial = null, int boardChannel = 0, string networkAddress = null, int networkBasePort = 0, int networkChannel = 0)
         {
             _config = config;
+            _networkAddress = networkAddress; _networkBasePort = networkBasePort; _networkChannel = networkChannel;
             _deviceSerial = deviceSerial;
             _picoTuner = picoTuner;
             _picoKey = picoKey;
-            _parser = new TSParserThread(OnService);
+            _primarySerial = primarySerial; _secondSerial = secondSerial; _boardChannel = boardChannel;
         }
 
         public string HardwareName { get; private set; }
@@ -84,19 +90,20 @@ namespace QocastPlayer.Receiver
 
         public bool Connected
         {
-            get { lock (_lock) return _session != null; }
+            get { lock (_lock) return _network != null ? _network.Connected : _session != null; }
         }
 
-        private void OnService(TSStatus status)
+        private void OnService(TSParserThread parser, TSStatus status)
         {
             TSStatus previous;
             lock (_lock)
             {
+                if (!Object.ReferenceEquals(_parser, parser) || _lastRequest == null) return;
                 previous = _service;
                 _service = status;
             }
             if (previous == null || previous.ServiceName != status.ServiceName)
-                Log.Information("Receiver: station {Name} ({Provider})", status.ServiceName, status.ServiceProvider);
+                Log.Information("Receiver {Serial}: station {Name} ({Provider})", _deviceSerial, status.ServiceName, status.ServiceProvider);
         }
 
         // service name / provider of the locked station, null until known
@@ -107,12 +114,32 @@ namespace QocastPlayer.Receiver
 
         public void Start()
         {
-            // runs for the whole player life (it has no stop of its own), never cleared:
-            // clearing it while it waits inside a packet would make it spin
-            new Thread(_parser.worker_thread) { Name = "TS parser", IsBackground = true }.Start();
+            ResetParser();
 
+            if (_networkAddress != null)
+            {
+                _network = new PicoEthernetReceiver(_networkAddress, _networkBasePort, _networkChannel, NetworkStatus, NetworkStream);
+                HardwareName = "PicoTuner Ethernet"; SetState(ReceiverState.Waiting); return;
+            }
             _supervisor = new Thread(SupervisorLoop) { Name = "Receiver", IsBackground = true };
             _supervisor.Start();
+        }
+
+        // Each tuning generation gets its own queue and parser. A late callback or a
+        // transport read from the previous generation cannot identify the new station.
+        private void ResetParser()
+        {
+            TSParserThread previous;
+            TSParserThread next = null;
+            next = new TSParserThread(status => OnService(next, status));
+            lock (_lock)
+            {
+                previous = _parser;
+                _parser = next;
+                _service = null;
+            }
+            previous?.Stop();
+            new Thread(next.worker_thread) { Name = "TS parser", IsBackground = true }.Start();
         }
 
         // RF frequency as QOCAST sends it; the LNB frequency (settings.json, else player.json) is taken off here.
@@ -144,9 +171,10 @@ namespace QocastPlayer.Receiver
                 session = _session;
             }
 
-            Log.Information("Tune {Rf} kHz (IF {If} kHz), {Sr} kS/s", rfKhz, ifKhz, symbolRateKsps);
-            if (session != null)
-                session.Tune(request);
+            ResetParser();
+            Log.Information("Receiver {Serial}: tune {Rf} kHz (IF {If} kHz), {Sr} kS/s", _deviceSerial, rfKhz, ifKhz, symbolRateKsps);
+            if (_network != null) { Stream.Clear(); TsTap?.Invoke(null, 0); _network.Tune(rfKhz, ifKhz, (uint)symbolRateKsps); SetState(ReceiverState.Tuning); }
+            else if (session != null) session.Tune(request);
         }
 
         public void Park()
@@ -154,15 +182,35 @@ namespace QocastPlayer.Receiver
             Session session;
             lock (_lock) { _lastRequest = null; _lastStatus = null; _service = null; session = _session; }
             session?.Park();
+            _network?.Park();
+            ResetParser();
             Stream.Clear();
-            SetState(session == null ? ReceiverState.Disconnected : ReceiverState.Waiting);
+            SetState(session == null && _network == null ? ReceiverState.Disconnected : ReceiverState.Waiting);
         }
 
         public void Dispose()
         {
             _stopEvent.Set();
+            _network?.Dispose();
             if (_supervisor != null && !_supervisor.Join(ThreadStopMs * 3))
-                Log.Warning("Receiver: supervisor did not stop in time");
+                Log.Warning("Receiver {Serial}: supervisor did not stop in time", _deviceSerial);
+            lock (_lock) { _parser?.Stop(); _parser = null; _service = null; }
+        }
+
+        private void NetworkStatus(TunerStatus status, bool locked)
+        {
+            lock (_lock) { _lastStatus = status; if (!locked) _service = null; }
+            SetState(status == null ? ReceiverState.Disconnected : locked ? ReceiverState.Locked : ReceiverState.Tuning);
+        }
+        private void NetworkStream(byte[] data)
+        {
+            if (State != ReceiverState.Locked) return;
+            TSParserThread parser;
+            lock (_lock) parser = _parser;
+            if (parser == null) return;
+            CircularBuffer parserQueue = parser.parser_ts_data_queue;
+            foreach (byte value in data) { Stream.Enqueue(value); parserQueue.Enqueue(value); }
+            TsTap?.Invoke(data, data.Length);
         }
 
         private void SupervisorLoop()
@@ -199,7 +247,7 @@ namespace QocastPlayer.Receiver
 
                 if (!_stopEvent.WaitOne(0))
                 {
-                    Log.Warning("Receiver: tuner lost, retrying");
+                    Log.Warning("Receiver {Serial}: tuner lost, retrying", _deviceSerial);
                     SetState(ReceiverState.Disconnected);
                     if (_stopEvent.WaitOne(RetryMs))
                         break;
@@ -216,7 +264,7 @@ namespace QocastPlayer.Receiver
                     return;
                 _state = state;
             }
-            Log.Information("Receiver: " + state);
+            Log.Information("Receiver {Serial}: {State}", _deviceSerial, state);
             StateChanged?.Invoke(state);
         }
 
@@ -304,12 +352,14 @@ namespace QocastPlayer.Receiver
                     TunerBoard board;
                     if (attempt == Attempt.PicoTuner && owner._deviceSerial != null)
                         board = TunerBoard.AcquirePico(owner._picoKey ?? "", () => TryOpen(owner, attempt));      // both tuners share one board
+                    else if (attempt == Attempt.MiniTiouner && owner._boardChannel > 0)
+                        board = TunerBoard.AcquirePico("FTDI:" + owner._primarySerial, () => TryOpen(owner, attempt));
                     else
                         board = TryOpen(owner, attempt)?.Retain();
                     if (board != null)
-                        return new Session(owner, board, owner._picoTuner == 2 ? 2 : 1);
+                        return new Session(owner, board, (owner._picoTuner == 2 || owner._boardChannel == 2) ? 2 : 1);
                 }
-                Log.Information("Receiver: no tuner found");
+                Log.Warning("Receiver {Serial}: no tuner found", owner._deviceSerial);
                 return null;
             }
 
@@ -319,7 +369,8 @@ namespace QocastPlayer.Receiver
                     ? (MTHardwareInterface)new PicoTunerInterface(owner._picoKey)
                     : owner._deviceSerial == null
                         ? (MTHardwareInterface)new FTDIInterface()
-                        : new FTDIInterface(owner._deviceSerial);
+                        : new FTDIInterface(owner._primarySerial ?? owner._deviceSerial);
+                if (owner._boardChannel > 0) ((FTDIInterface)hardware).SetSecondStreamSerial(owner._secondSerial);
 
                 try
                 {
@@ -344,14 +395,15 @@ namespace QocastPlayer.Receiver
                         return null;
                     }
 
-                    Log.Information("Receiver: opening " + name + " (i2c " + i2c_port + ", ts " + ts_port + ")");
+                    Log.Information("Receiver {Serial}: opening {Name} (i2c {I2c}, ts {Ts}, second ts {Ts2})", owner._deviceSerial, name, i2c_port, ts_port, ts_port2);
                     // MiniTiouner: the second stream port (tuner 2) is not opened, the player uses its tuner 1 only.
                     // PicoTuner: hw_init opens both streams whatever the arguments.
-                    err = hardware.hw_init(i2c_port, ts_port, 99);
+                    if (owner._boardChannel > 0 && ts_port2 == 99) { hardware.hw_close(); return null; }
+                    err = hardware.hw_init(i2c_port, ts_port, owner._boardChannel > 0 ? ts_port2 : 99);
                     if (err != 0)
                     {
                         if (attempt != Attempt.PicoTuner)       // PicoTuner: "not plugged in" ends here too
-                            Log.Warning("Receiver: open failed, error " + err);
+                            Log.Warning("Receiver {Serial}: open failed, error {Error}", owner._deviceSerial, err);
                         hardware.hw_close();
                         return null;
                     }
@@ -361,7 +413,7 @@ namespace QocastPlayer.Receiver
                 catch (Exception ex)
                 {
                     // missing driver DLL, device busy (another program has the tuner), ...
-                    Log.Warning("Receiver: open failed: " + ex.Message);
+                    Log.Warning(ex, "Receiver {Serial}: open failed", owner._deviceSerial);
                     try { hardware.hw_close(); } catch { }
                     return null;
                 }
@@ -437,7 +489,7 @@ namespace QocastPlayer.Receiver
                     return;
 
                 _locked = locked;
-                Log.Information("Receiver: lock " + (locked ? "on" : "off"));
+                Log.Information("Receiver {Serial}: lock {Lock}", _owner._deviceSerial, locked ? "on" : "off");
                 _hardware.hw_ts_led(_tuner - 1, locked);
 
                 if (locked)
@@ -467,7 +519,7 @@ namespace QocastPlayer.Receiver
                     return;
                 _lastFreshSearch = now;
                 _lockLosses.Clear();
-                Log.Information("Receiver: lock keeps dropping, searching again");
+                Log.Information("Receiver {Serial}: lock keeps dropping, searching again", _owner._deviceSerial);
                 Tune(request);
             }
 
@@ -482,8 +534,7 @@ namespace QocastPlayer.Receiver
             {
                 _streaming = false;
                 _owner.Stream.Clear();
-                lock (_owner._lock)
-                    _owner._service = null;
+                _owner.ResetParser();
             }
 
             // replaces OpenTuner's TSThread: reads only while locked, stops when asked
@@ -516,6 +567,8 @@ namespace QocastPlayer.Receiver
                             rateSince = DateTime.UtcNow;
                         }
 
+                        TSParserThread parser;
+                        lock (_owner._lock) parser = _owner._parser;
                         uint dataRead = 0;
                         if (_hardware.transport_read(_tsDevice, ref data, ref dataRead) != 0)
                         {
@@ -523,10 +576,12 @@ namespace QocastPlayer.Receiver
                             continue;
                         }
 
-                        if (!_streaming || _closing || _parked)
+                        if (!_streaming || _closing || _parked || parser == null)
                             continue;
 
-                        CircularBuffer parserQueue = _owner._parser.parser_ts_data_queue;
+                        lock (_owner._lock)
+                            if (!Object.ReferenceEquals(parser, _owner._parser)) continue;
+                        CircularBuffer parserQueue = parser.parser_ts_data_queue;
                         for (int c = 0; c < dataRead; c++)
                         {
                             _owner.Stream.Enqueue(data[c]);
@@ -539,7 +594,7 @@ namespace QocastPlayer.Receiver
                         double seconds = (DateTime.UtcNow - rateSince).TotalSeconds;
                         if (seconds >= 10)
                         {
-                            Log.Information("Receiver: stream {Rate} kbit/s", (int)(rateBytes * 8 / seconds / 1000));
+                            Log.Information("Receiver {Serial}: stream {Rate} kbit/s", _owner._deviceSerial, (int)(rateBytes * 8 / seconds / 1000));
                             rateBytes = 0;
                             rateSince = DateTime.UtcNow;
                         }
@@ -549,7 +604,7 @@ namespace QocastPlayer.Receiver
                 {
                     if (!_closing)
                     {
-                        Log.Error(ex, "Receiver: stream read stopped");
+                        Log.Error(ex, "Receiver {Serial}: stream read stopped", _owner._deviceSerial);
                         _lost.Set();
                     }
                 }
@@ -564,7 +619,7 @@ namespace QocastPlayer.Receiver
                 _tsWake.Set();
 
                 if (!_tsThread.Join(ThreadStopMs))
-                    Log.Warning("Receiver: TS thread did not stop in time");
+                    Log.Warning("Receiver {Serial}: TS thread did not stop in time", _owner._deviceSerial);
 
                 // the last session to let go stops the control thread and closes the hardware
                 _board.Release();

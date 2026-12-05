@@ -96,6 +96,6 @@ The tuner code comes from [Open Tuner](https://github.com/tomvdb/open_tuner) by 
 
 ## Contact
 
-Open an issue on GitHub, or write to **hb9iiu@gmail.com**.
+Please open an [issue on GitHub](https://github.com/HB9IIU/HB9-MultiTiouner/issues).
 
 73, **HB9IIU**

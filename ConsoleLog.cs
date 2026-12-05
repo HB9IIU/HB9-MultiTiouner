@@ -37,7 +37,7 @@ namespace QocastPlayer
                 Console.WriteLine("  ===============================================================");
                 Console.WriteLine("   Hello, and welcome! Watch several DATV stations at once.");
                 Console.WriteLine("   Free software under the GNU General Public License v3.0.");
-                Console.WriteLine("   Contact: hb9iiu@gmail.com");
+                Console.WriteLine("   Contact: github.com/HB9IIU/HB9-MultiTiouner");
                 Console.WriteLine("   73 and happy DATV watching!");
                 Console.WriteLine("  ---------------------------------------------------------------");
                 Console.WriteLine();

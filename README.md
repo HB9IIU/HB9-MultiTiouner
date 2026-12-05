@@ -86,18 +86,6 @@ Copy `player.example.json` to `player.json` next to the program to change the RF
 
 The program creates a few small files next to itself: `settings.json`, `tuner-numbers.json`, `autotune.json`, `streamout.json`, `Recordings\` and log files.
 
-## Build it yourself
-
-You need the .NET SDK and the .NET Framework 4.7.2 targeting pack.
-
-```powershell
-dotnet build .\HB9-MultiTiouner.csproj -c Release
-```
-
-The video of each tuner goes through FFmpeg and MediaMTX, which are not stored in this repository. Put `ffmpeg.exe` and `mediamtx.exe` into `tools\ffmpeg\` and `tools\mediamtx\` (the release zip already contains them). See [NOTICE.md](NOTICE.md) for versions and sources.
-
-`tests\Check-AutoTune.ps1` (PowerShell 7) checks the AutoTune decisions.
-
 ## Credits and licence
 
 Thank you to Michel, HB9DUG, whose encouragement got me started on this version.

@@ -4,34 +4,25 @@
 
 ![HB9 MultiTiouner](docs/images/main.png)
 
-### Tested
-
-Tested with MiniTiouner (USB, and the Pro with both channels) and PicoTuner (USB and Ethernet). **Use Chrome or Edge: it does not work in Firefox.**
-
 ## Why this exists
 
-HB9 MultiTiouner grew out of my project [SDR-Tiouner](https://github.com/HB9IIU/SDR-Tiouner). Radio amateurs who own **several MiniTiouners but no wideband SDR radio** asked me for the same, or a similar, web experience. This is it: one page that shows the QO-100 wideband spectrum, receives with all your MiniTiouners at the same time, and shows every picture in your browser.
+HB9 MultiTiouner grew out of my project [SDR-Tiouner](https://github.com/HB9IIU/SDR-Tiouner). Radio amateurs who own **several MiniTiouners but no wideband SDR radio** asked me for the same, or a similar, web experience. This is it: one page that shows the QO-100 wideband spectrum, receives with all your tuners at the same time, and shows every picture in your browser.
 
 It is made by an amateur for amateurs, as a hobby. It is **free of charge and not for sale**. If anyone asks you to pay for it, please do not, and let me know.
 
 ## What it does
 
-- Finds connected MiniTiouners and PicoTuners and remembers their tuner numbers. USB PicoTuners are identified by their USB connection; Ethernet PicoTuners are discovered on the local network.
 - Shows the QO-100 wideband spectrum (the BATC feed) with a marker for each tuner.
-- **LNB setting:** for LNBs that are not 9750 MHz, type your LNB frequency in the **Settings** window. It is applied at once and remembered.
-- **Frequency offset:** measure each tuner against the beacon and apply a correction.
 - **Click a signal** in the spectrum, or drag a numbered marker, to tune a tuner.
-- **AutoTune** gives the stations it finds to free tuners by itself. The beacon (10491.500 MHz) only gets a tuner when one is spare.
-- Shows the pictures in the browser, with sound per tuner and a small audio level meter.
-- **Double QSO:** select two receivers and show their pictures side by side.
-- **Stations heard:** view reception history and a timeline.
-- **Stream out:** sends each tuner's video to VLC, OBS or another PC on your home network (UDP multicast).
-- **Record:** saves every transmission, except the beacon, into a `Recordings` folder, one folder per callsign.
-- **Transport stream info:** a card per tuner with the service name, PIDs, bitrates, codec, picture size and error counters.
-- Signal details per tuner: carrier frequency, offset, MER, input power, mode.
-- Reads the BATC wideband chat, and lets you write to it.
-- A **Help** window with a short how-to, the credits and the licence.
-- Tells you when a new version has been released on GitHub (it can be switched off).
+- **AutoTune** gives the stations it finds to free tuners by itself. The beacon only gets a tuner when one is spare.
+- **Skip** a station: the tuner is freed and AutoTune ignores that station until it goes off air.
+- Shows the pictures in the browser, with sound per tuner.
+- **Double QSO:** two pictures side by side.
+- **Stations heard:** a list and a timeline of the stations you received.
+- **Stream out** to VLC or OBS, and **Record** every transmission.
+- Signal and transport stream details per tuner.
+- The BATC wideband chat.
+- Tells you when a new version is released.
 
 ## What you need
 
@@ -44,47 +35,37 @@ It is made by an amateur for amateurs, as a hobby. It is **free of charge and no
 ## Quick start
 
 1. Download the zip from the [Releases](../../releases) page and unzip it anywhere. It is portable: everything stays in that one folder.
-2. Connect your MiniTiouner(s) or PicoTuner(s) and close any other program that uses them (OpenTuner, the MiniTiouner app).
+2. Connect your tuners and close any other program that uses them (OpenTuner, the MiniTiouner app).
 3. Start `HB9-MultiTiouner.exe`. Your browser opens at `http://127.0.0.1:47322`.
-4. Check the list of detected tuners, then press **Start receiving** or wait for automatic start.
+4. Check the list of detected tuners, then press **Start receiving**.
 
-The local page opens on the Windows PC. A small icon in the system tray can open it again or quit the program.
+A small icon in the system tray can open the page again or quit the program.
 
-## OBS Browser Source on another computer
+## Settings
 
-The program exposes the existing page on private IPv4 network addresses. Open **Stream out** to find the available URLs, then add `?obs=1` to the address for an OBS **Browser Source** showing the spectrum and receiver cards, for example `http://192.168.0.5:47323/?obs=1`. Start reception from the normal page first. Use a viewport size that suits your OBS scene. The Windows PC and the tuners must remain running, and the computers must be on the same network.
+Press **Settings** in the header.
 
-Windows Firewall may need to allow the app and MediaMTX on the private network: TCP 47323 (page), TCP 18889 and UDP 18190 (browser video). The page has no password: anyone who can reach it can view and control the receivers. Do not expose these ports to the internet. The app exits after the last page closes, including an OBS browser source.
+- **LNB frequency:** type the frequency printed on your LNB if it is not 9750 MHz.
+- **Frequency offset:** **Measure offset using the beacon** measures the error of each tuner and corrects it. It takes about a minute. Run it again when you change the LNB.
+- **Updates:** the check for new versions can be switched off here.
 
-The Browser Source workflow has not yet been verified from a separate Linux OBS computer. Individual tuner streams remain available through the Media Source method below.
+To change the RF input, the LNB power or the 22 kHz tone, copy `player.example.json` to `player.json` next to the program and edit it.
 
 ## Stream out to VLC or OBS
 
-Press **Stream out** in the header. Each tuner gets its own address, for example `udp://@239.255.0.1:1234`. Copy it into VLC (*Media > Open Network Stream*), or the OBS line into an OBS *Media Source* (untick *Local File*). Any PC on your home network can open the same address.
+Press **Stream out** in the header. Each tuner gets its own address, for example `udp://@239.255.0.1:1234`. Copy it into VLC (*Media > Open Network Stream*), or into an OBS *Media Source* (untick *Local File*). Any PC on your home network can open it. If nothing arrives, allow the program through the Windows firewall for private networks.
 
-If OBS stays black on another computer (a Mac, for example), type that computer's address into the field in the panel and copy the address again. If nothing arrives, allow the program through the Windows firewall for private networks.
+The **Stream out** window also shows a web address for an OBS **Browser Source** on another computer, showing the whole page. It has no password, so never open these ports to the internet.
 
 ## Recording
 
-The **Record** switch next to AutoTune is always **off** when the program starts. When it is on, every transmission that a tuner is locked on is saved, except the beacon:
+The **Record** switch is always **off** when the program starts. When it is on, every received transmission except the beacon is saved, one folder per callsign:
 
 ```
 Recordings\DK0TE\2026-10-23_18-45-12.ts
 ```
 
-The callsign is taken from the service name of the station. If there is none, the folder is called `NOCALLSIGN`. Recordings shorter than 10 seconds are deleted. The files are raw transport streams, so VLC plays them directly.
-
-## Optional settings
-
-**LNB frequency:** press **Settings** in the header and type the frequency printed on your LNB (many use 9750 MHz). It is applied at once to all tuners and remembered. The window tells you if the value cannot work with the QO-100 band.
-
-**Frequency offset:** in the same window, **Measure offset using the beacon** measures the frequency error of each tuner. Every tuner is tuned away and back to the beacon (10491.500 MHz) four times, and the readings are averaged. The correction is saved for each tuner (by its USB serial number) and added to every frequency it receives. Press *Start receiving* first. It takes about a minute, the tuners go back to what they were doing afterwards, and AutoTune and recording pause meanwhile. Run it again whenever the LNB has changed or is warming up. A correction that is clearly too large, or readings that disagree, are refused with a message.
-
-**Updates:** a little after it starts, and then once a day, the program asks GitHub whether a newer version has been released. If so, a bar appears under the header with a link to the download page; "Later" hides it for that version. Only the list of versions of this program is asked for, and nothing about you or your radio is sent. You can switch the check off in **Settings**.
-
-Copy `player.example.json` to `player.json` next to the program to change the RF input, the LNB power or the 22 kHz tone. Without that file the defaults are used.
-
-The program creates a few small files next to itself: `settings.json`, `tuner-numbers.json`, `autotune.json`, `streamout.json`, `Recordings\` and log files.
+Recordings shorter than 10 seconds are deleted. VLC plays the files directly.
 
 ## Credits and licence
 

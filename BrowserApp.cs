@@ -802,6 +802,11 @@ namespace QocastPlayer
             response.KeepAlive = true;
             response.Headers["Cache-Control"] = "no-store";
 
+            // An AV1 stream is rewritten as Matroska for the browser picture (FFmpeg cannot read AV1 in a transport stream); any other stream passes unchanged.
+            var converter = new Av1TsToMatroska();
+            var held = new List<byte[]>();
+            bool announced = false;
+
             try
             {
                 response.OutputStream.Flush();
@@ -814,8 +819,23 @@ namespace QocastPlayer
                         continue;
                     }
 
+                    if (converter != null)
+                    {
+                        List<byte[]> chunks = converter.Push(transportData, transportData.Length);
+                        if (converter.Decision == Av1TsToMatroska.Kind.Av1)
+                        {
+                            if (!announced) { announced = true; Log.Information("Tuner {Number}: AV1 stream, converted for the browser", number); }
+                            foreach (byte[] chunk in chunks) response.OutputStream.Write(chunk, 0, chunk.Length);
+                            response.OutputStream.Flush();
+                            continue;
+                        }
+                        if (converter.Decision == Av1TsToMatroska.Kind.Undecided) { held.Add(transportData); continue; }
+                        foreach (byte[] block in held) response.OutputStream.Write(block, 0, block.Length);
+                        converter = null;                        // not AV1: the transport stream goes on unchanged
+                    }
                     response.OutputStream.Write(transportData, 0, transportData.Length);
                     response.OutputStream.Flush();
+
                 }
             }
             catch (HttpListenerException ex)

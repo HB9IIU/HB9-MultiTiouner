@@ -12,8 +12,9 @@ HB9 MultiTiouner is free software under the GNU General Public License v3.0 (see
 These are separate programs. They are not part of the source code in this repository.
 
 - **FFmpeg**, https://ffmpeg.org, built as an LGPL build (the licence text is `tools\ffmpeg\COPYING.LGPLv2.1.txt`).
-  Version `N-127094-gf68e1afc1`, built with GCC 16.2.0 by the MSYS2 project.
-  The source code of exactly this version is the FFmpeg git commit `f68e1afc1` at https://git.ffmpeg.org/ffmpeg.git .
+  Version `N-129780-ge482e5b42`, built with GCC 16.2.0 by the MSYS2 project (media-autobuild_suite, the settings are in `ffmpeg-build\`).
+  It includes **dav1d**, the AV1 decoder of VideoLAN, BSD 2-clause licence (`tools\ffmpeg\COPYING.dav1d.txt`), https://code.videolan.org/videolan/dav1d .
+  The source code of exactly this version is the FFmpeg git commit `e482e5b42` at https://git.ffmpeg.org/ffmpeg.git .
   On request I will also send the source code and the build settings free of charge.
 - **MediaMTX** v1.21.2, https://github.com/bluenviron/mediamtx, MIT licence (`tools\mediamtx\LICENSE.txt`).
 

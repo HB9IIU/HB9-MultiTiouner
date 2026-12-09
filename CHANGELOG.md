@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+- AV1: pictures sent as AV1 are shown (the transport stream is converted for the browser; ported from QOCAST and Open Tuner). FFmpeg is now built with the dav1d AV1 decoder.
+
 ## 0.3.0
 
 - Add experimental PicoTuner Ethernet discovery and reception in WinterHill mode, and dual-channel MiniTiouner Pro support. Michel HB9DUG tested both channels of each device, separately and together, with video in Chrome and Edge. Thank you, Michel, for your help and testing!

@@ -4,7 +4,7 @@ rem  finish_ffmpeg_for_multitiouner.bat - STEP 2 of 2
 rem
 rem  Run this AFTER the suite window of build_ffmpeg_for_multitiouner.bat says it is finished.
 rem    1. checks the new FFmpeg (free, has the AV1 decoder dav1d, the H.264 encoder and the decoders we need)
-rem    2. keeps the FFmpeg of the program as ffmpeg.exe.before-av1 and puts the new one in tools\ffmpeg
+rem    2. keeps the old FFmpeg of the program in C:\mabs\hb9-multitiouner-backup and puts the new one in tools\ffmpeg
 rem    3. puts the earlier build (hb9-multitiouner-backup) back into C:\mabs\local64\bin-video
 rem  It stops without changing anything if a check fails.
 rem ===========================================================================
@@ -12,7 +12,7 @@ rem ===========================================================================
 setlocal
 set MABS=C:\mabs
 set NEW=%MABS%\local64\bin-video\ffmpeg.exe
-set TARGET=%~dp0..\ffmpeg
+set TARGET=%~dp0..\tools\ffmpeg
 
 if not exist "%NEW%" (
     echo %NEW% not found: the build has not finished, or it failed.
@@ -36,8 +36,8 @@ if not errorlevel 1 (
 "%NEW%" -hide_banner -version | findstr /b /c:"ffmpeg version"
 echo Free build: OK. AV1 decoder libdav1d, H.264 encoder h264_mf, H.265 / H.266 decoders, RTSP: present.
 
-if not exist "%TARGET%\ffmpeg.exe.before-av1" (
-    if exist "%TARGET%\ffmpeg.exe" copy /y "%TARGET%\ffmpeg.exe" "%TARGET%\ffmpeg.exe.before-av1" >nul
+if not exist "%MABS%\hb9-multitiouner-backup\ffmpeg-multitiouner-0.3.0-before-av1.exe" (
+    if exist "%TARGET%\ffmpeg.exe" copy /y "%TARGET%\ffmpeg.exe" "%MABS%\hb9-multitiouner-backup\ffmpeg-multitiouner-0.3.0-before-av1.exe" >nul
 )
 copy /y "%NEW%" "%TARGET%\ffmpeg.exe" >nul
 if errorlevel 1 (

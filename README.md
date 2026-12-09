@@ -14,7 +14,7 @@ Free of charge and not for sale. If anyone asks you to pay for it, please do not
 - **Click a signal** in the spectrum, or drag a numbered marker, to tune a tuner.
 - **AutoTune** gives the stations it finds to free tuners by itself. The beacon only gets a tuner when one is spare.
 - **Skip** a station: the tuner is freed and AutoTune ignores that station until it goes off air.
-- Shows the pictures in the browser, with sound per tuner.
+- Shows the pictures in the browser, with sound per tuner. H.264, H.265, H.266 and AV1 are shown.
 - **Double QSO:** two pictures side by side.
 - **Stations heard:** a list and a timeline of the stations you received.
 - **Stream out** to VLC or OBS, and **Record** every transmission.

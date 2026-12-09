@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## 0.4.0
 
 - AV1: pictures sent as AV1 are shown (the transport stream is converted for the browser; ported from QOCAST and Open Tuner). FFmpeg is now built with the dav1d AV1 decoder.
 

@@ -41,7 +41,7 @@ try:
             for channel, tuned in state.items():
                 if not tuned:
                     continue
-                status = (f'$0,{args.base % 100 + channel}\n$1,DVB-S2\n$9,{tuned[1]*1000}\n'
+                status = (f'$0,{args.base % 100 + channel}\n$1,DVB-S2\n$9,{tuned[1]}\n'
                           '$12,8.9\n$18,4\n').encode('ascii')
                 sock.sendto(status, (tuned[0], args.base + 1))
             next_status = now + 0.5

@@ -248,23 +248,29 @@ namespace QocastPlayer
                 string client = context.Request.QueryString["client"];
                 string action = path.Substring("/api/page/".Length);
                 Guid id;
-                if (!Guid.TryParseExact(client, "N", out id) || (action != "claim" && action != "heartbeat" && action != "release"))
+                if (!Guid.TryParseExact(client, "N", out id) || (action != "claim" && action != "heartbeat" && action != "release" && action != "hidden" && action != "visible"))
                     throw new InvalidDataException("Invalid page request");
                 lock (_pageSync)
                 {
                     long now = Stopwatch.GetTimestamp();
-                    if (action == "release")
+                    if (action == "hidden" || action == "visible")
+                    {
+                        Log.Information("Browser page {Client} is {Visibility}; this does not mean it is closed", client, action);
+                    }
+                    else if (action == "release")
                     {
                         if (_openPages.Remove(client))
                         {
                             _closedPages.Add(client);
                             foreach (string stale in _openPages.Where(p => (now - p.Value) / (double)Stopwatch.Frequency > 150).Select(p => p.Key).ToArray())
                                 _openPages.Remove(stale);
-                            if (_openPages.Count == 0) _lastPageClosed = now;
+                            Log.Information("Browser page {Client} released; {Count} page(s) remain", client, _openPages.Count);
+                            if (_openPages.Count == 0) { _lastPageClosed = now; Log.Information("Last page released; shutdown in 15 seconds unless a page returns"); }
                         }
                     }
                     else if (action == "claim" || !_closedPages.Contains(client))
                     {
+                        if (action == "claim") Log.Information("Browser page {Client} opened; pending shutdown cancelled", client);
                         _closedPages.Remove(client);
                         _openPages[client] = now;
                         _lastPageClosed = null;
@@ -639,7 +645,18 @@ namespace QocastPlayer
                 {
                     lock (_pageSync)
                     {
-                        if (_lastPageClosed.HasValue && (Stopwatch.GetTimestamp() - _lastPageClosed.Value) / (double)Stopwatch.Frequency >= 15)
+                        long now = Stopwatch.GetTimestamp();
+                        // A browser can disappear without sending its release message.
+                        bool expired = false;
+                        foreach (string stale in _openPages.Where(p => (now - p.Value) / (double)Stopwatch.Frequency > 150).Select(p => p.Key).ToArray())
+                        {
+                            _openPages.Remove(stale);
+                            _closedPages.Add(stale);
+                            Log.Information("Browser page {Client} expired after 150 seconds without a heartbeat; {Count} page(s) remain", stale, _openPages.Count);
+                            expired = true;
+                        }
+                        if (expired && _openPages.Count == 0 && !_lastPageClosed.HasValue) { _lastPageClosed = now; Log.Information("No active pages remain; shutdown in 15 seconds unless a page returns"); }
+                        if (_lastPageClosed.HasValue && (now - _lastPageClosed.Value) / (double)Stopwatch.Frequency >= 15)
                         {
                             Log.Information("Last browser page closed; stopping application");
                             Stop();
@@ -913,7 +930,9 @@ namespace QocastPlayer
             _chat.Dispose();
             _streamOut.Dispose();
             _monitor?.Dispose();
+            Log.Information("Stopping video processes and MediaMTX");
             _videoRelay.Dispose();
+            Log.Information("Video processes and MediaMTX stopped");
             foreach (ReceiverNode receiver in _receivers)
                 receiver.Service.Dispose();
             _tray?.Dispose();

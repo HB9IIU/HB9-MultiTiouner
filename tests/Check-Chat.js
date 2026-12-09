@@ -8,12 +8,17 @@ function el(id) {
   if (!elements.has(id)) elements.set(id, {value:'', textContent:'', disabled:false, hidden:false, style:{}, children:[], classList:{contains:()=>false,toggle(){},remove(){}}, setAttribute(){}, addEventListener(){}, focus(){}, replaceChildren(){}, append(){}, getBoundingClientRect(){return {left:0,top:0}}});
   return elements.get(id);
 }
-let sent = [], fail = false;
-const context = {document:{querySelector:el, hidden:false}, localStorage:{getItem(){return ''},setItem(){}}, console, setInterval(){}, setTimeout(){}, innerWidth:1000, innerHeight:800, fetch:async (url,options)=>{sent.push({url,options});return {ok:!fail,statusText:'Conflict',json:async()=>fail?{error:'Not connected'}:{accepted:true}}}};
+let sent = [], fail = false, handlers = {}, saved = {};
+const context = {window:{addEventListener(name, fn){handlers[name]=fn}}, document:{querySelector:el, hidden:false}, localStorage:{getItem(k){return saved[k]||''},setItem(k,v){saved[k]=v}}, console, setInterval(){}, setTimeout(){}, innerWidth:1000, innerHeight:800, fetch:async (url,options)=>{sent.push({url,options});return {ok:!fail,statusText:'Conflict',json:async()=>fail?{error:'Not connected'}:{accepted:true}}}};
 vm.runInNewContext(script, context);
 el('#chat-call').value='HB9DUG (service01)';el('#chat-call').oninput();
 assert.equal(el('#chat-call').value,'HB9DUG (service01)');
 assert.equal(el('#chat-as').textContent,'You appear as: HB9DUG (service01)');
+el('#chat-dish-type').value='offset';el('#chat-dish-type').onchange();el('#chat-dish-diameter').value='80';el('#chat-dish-diameter').oninput();
+assert.equal(saved.chatDishType,'offset');assert.equal(saved.chatDishDiameter,'80');
+handlers['signal-report']({detail:'SigReport: HB9ABC - MER 9.5 dB'});
+assert.equal(el('#chat-input').value,'SigReport: HB9ABC - MER 9.5 dB - RX dish: offset 80 cm');
+assert(!sent.some(x=>x.url==='/api/chat/send'),'preparing a report must not send it');sent=[];
 el('#chat-name').value='Michel';el('#chat-name').oninput();el('#chat-input').value='hello';
 (async()=>{
  await el('#chat-form').onsubmit({preventDefault(){}});

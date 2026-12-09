@@ -75,7 +75,7 @@ namespace QocastPlayer.Receiver
                 switch (v[0])
                 {
                     case "$1": locked = v[1] == "DVB-S2" || v[1] == "DVB-S1"; next.T1P2_demod_status = v[1] == "DVB-S2" ? (byte)2 : v[1] == "DVB-S1" ? (byte)3 : (byte)0; break;
-                    case "$9": uint sr; if (UInt32.TryParse(v[1], out sr)) next.T1P2_symbol_rate = sr; break;
+                    case "$9": uint sr; if (UInt32.TryParse(v[1], out sr) && sr <= UInt32.MaxValue / 1000) next.T1P2_symbol_rate = sr * 1000; break; // WinterHill reports kS/s; TunerStatus uses symbols/s.
                     case "$12": double mer; if (Double.TryParse(v[1], NumberStyles.Float, CultureInfo.InvariantCulture, out mer)) next.T1P2_mer = (int)Math.Round(mer * 10); break;
                     case "$18": uint mode; if (UInt32.TryParse(v[1], out mode)) next.T1P2_modcode = mode; break;
                 }

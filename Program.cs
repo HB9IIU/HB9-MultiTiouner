@@ -36,6 +36,7 @@ namespace QocastPlayer
                 if (!first)
                 {
                     Log.Information("Already running, exiting");
+                    MessageBox.Show("HB9 MultiTiouner is already running. Use its tray icon to open the interface or exit the app.", "HB9 MultiTiouner", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     Log.CloseAndFlush();
                     return 2;
                 }

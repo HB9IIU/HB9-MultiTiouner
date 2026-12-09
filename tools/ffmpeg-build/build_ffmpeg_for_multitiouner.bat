@@ -114,7 +114,7 @@ echo pkgUpdateTime=86400
 ) > build\media-autobuild_suite.ini
 
 rem --- FFmpeg configure options (the suite uses this as the COMPLETE list) ---
-rem     (the suite adds --enable-libdav1d by itself because of dav1d=1)
+rem     (the list is complete: libdav1d must be named here, the AV1 decoder)
 (
 echo # HB9 MultiTiouner - FFmpeg, LGPL, with AV1 decoding
 echo # Lines starting with # are ignored
@@ -125,11 +125,16 @@ echo --disable-doc
 echo --enable-d3d11va
 echo --enable-dxva2
 echo --enable-mediafoundation
+echo --enable-libdav1d
 ) > build\ffmpeg_options.txt
 
 rem --- Safety check: nothing GPL or non-free in the list ---------------------
 findstr /i /c:"nonfree" /c:"enable-gpl" /c:"fdk" /c:"x264" /c:"x265" /c:"vvenc" build\ffmpeg_options.txt >nul && goto :optfail
 findstr /x /c:"--enable-mediafoundation" build\ffmpeg_options.txt >nul || goto :optfail
+findstr /x /c:"--enable-libdav1d" build\ffmpeg_options.txt >nul || goto :optfail
+
+rem --- The suite skips FFmpeg when one is already there: remove it, so that it is built (the copy is kept above) ---
+del /q local64\bin-video\ffmpeg.exe local64\bin-video\ffplay.exe local64\bin-video\ffprobe.exe 2>nul
 
 rem --- Empty mpv options file, so the suite does not stop to ask about it ---
 if not exist build\mpv_options.txt (
